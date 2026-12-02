@@ -30,12 +30,14 @@ export function McpAppCard({
   callId,
   onMessage,
   onContext,
+  onExpand,
 }: {
   output: McpAppToolOutput
   input: unknown
   callId: string
   onMessage: (message: string) => void
   onContext: (context: unknown) => void
+  onExpand: () => void
 }) {
   const [resource, setResource] = useState<MCPAppResource>()
   const [error, setError] = useState<string>()
@@ -128,6 +130,7 @@ export function McpAppCard({
         </span>
       }
       keepMounted
+      onExpand={onExpand}
     >
       <Tabs defaultValue="app" className="gap-0">
         <TabsList variant="line" className="mb-3">

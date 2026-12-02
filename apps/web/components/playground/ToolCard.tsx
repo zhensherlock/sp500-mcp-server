@@ -20,6 +20,7 @@ export function ToolCard({
   description,
   children,
   keepMounted = false,
+  onExpand,
 }: {
   title: string
   icon: ReactNode
@@ -27,6 +28,7 @@ export function ToolCard({
   description?: ReactNode
   children: ReactNode
   keepMounted?: boolean
+  onExpand?: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
   const [hasExpanded, setHasExpanded] = useState(false)
@@ -47,6 +49,7 @@ export function ToolCard({
         <TraceCollapsible
           open={expanded}
           onOpenChange={open => {
+            if (open) onExpand?.()
             setExpanded(open)
             if (open) setHasExpanded(true)
           }}

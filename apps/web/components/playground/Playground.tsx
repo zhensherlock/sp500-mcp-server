@@ -1,13 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEveAgent, type EveMessage } from 'eve/react'
 import { activeTurn, activity, idle, openInteractions } from 'eve/events'
 import { Streamdown } from 'streamdown'
 import { ArrowRight, ArrowUp, Check, Circle, AlertCircle, Info, Square } from 'lucide-react'
 import { Button } from '@workspace/ui/components/button'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/components/alert'
-import { Bubble, BubbleContent } from '@workspace/ui/components/bubble'
 import { Message as ConversationMessage, MessageContent } from '@workspace/ui/components/message'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@workspace/ui/components/sidebar'
 import { Skeleton } from '@workspace/ui/components/skeleton'
@@ -24,7 +23,6 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-  useMessageScroller,
 } from '@workspace/ui/components/message-scroller'
 import { companyTools, isMcpAppToolOutput } from '@/lib/mcp-apps/contracts'
 import { messagesInEventOrder } from '@/lib/playground/message-order'
@@ -33,6 +31,7 @@ import { sessionUnavailable } from '@/lib/playground/session-status'
 import { CompanyChoice } from './CompanyChoice'
 import { ConversationContext } from './ConversationContext'
 import { ConversationSidebar } from './ConversationSidebar'
+import { FollowLatestMessage, ResumeAutoScroll, UserMessage } from './ConversationTranscript'
 import { McpAppCard } from './McpAppCard'
 import { Reasoning } from './Reasoning'
 import { ToolCard, ToolData } from './ToolCard'
@@ -212,6 +211,10 @@ function ResearchSession({
   })
   const [input, setInput] = useState(initialInput)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [autoScrollPaused, setAutoScrollPaused] = useState(false)
+  const pauseAutoScroll = useCallback(() => setAutoScrollPaused(true), [])
   const [commandError, setCommandError] = useState<Error>()
   const [context, setContext] = useState<unknown>()
   const messages = useMemo(() => messagesInEventOrder(agent.messages, agent.events), [agent.messages, agent.events])
@@ -274,6 +277,7 @@ function ResearchSession({
   const send = useCallback(
     (text: string) => {
       if (!text.trim() || !config.configured || restoring || busy || unavailable) return
+      setAutoScrollPaused(false)
       setCommandError(undefined)
       agent
         .send(text.trim(), context ? { clientContext: { appSelection: JSON.stringify(context) } } : undefined)
@@ -353,10 +357,18 @@ function ResearchSession({
   )
 
   return (
-    <MessageScrollerProvider autoScroll={agent.messages.length > 0} defaultScrollPosition={initial ? 'end' : 'start'}>
+    <MessageScrollerProvider
+      autoScroll={agent.messages.length > 0 && !autoScrollPaused}
+      defaultScrollPosition={initial ? 'end' : 'start'}
+    >
       <MessageScroller className="min-h-0 flex-1">
-        <MessageScrollerViewport aria-label="Research conversation">
+        <MessageScrollerViewport
+          ref={viewportRef}
+          aria-label="Research conversation"
+          className={autoScrollPaused ? '[overflow-anchor:none]' : undefined}
+        >
           <MessageScrollerContent
+            ref={contentRef}
             className={cn(
               'mx-auto w-full max-w-5xl gap-5 px-4 py-6 sm:px-8',
               !hasMessages && 'max-w-3xl justify-center py-4 sm:py-8 lg:pb-24',
@@ -426,6 +438,7 @@ function ResearchSession({
                         message={message}
                         onMessage={send}
                         onContext={onContext}
+                        onToolExpand={pauseAutoScroll}
                         pending={message === messages.at(-1) ? pending : undefined}
                       />
                     </MessageScrollerItem>
@@ -475,8 +488,12 @@ function ResearchSession({
             {pending && messages.at(-1)?.role !== 'assistant' && <MessageScrollerItem>{pending}</MessageScrollerItem>}
           </MessageScrollerContent>
         </MessageScrollerViewport>
-        {hasMessages && (
-          <MessageScrollerButton aria-label="Scroll to bottom" className="rounded-full shadow-sm" size="icon" />
+        {autoScrollPaused ? (
+          <ResumeAutoScroll viewport={viewportRef} content={contentRef} onResume={() => setAutoScrollPaused(false)} />
+        ) : (
+          hasMessages && (
+            <MessageScrollerButton aria-label="Scroll to bottom" className="rounded-full shadow-sm" size="icon" />
+          )
         )}
       </MessageScroller>
       {hasMessages && (
@@ -492,47 +509,24 @@ function ResearchSession({
   )
 }
 
-function FollowLatestMessage({ messageId }: { messageId?: string }) {
-  const { scrollToEnd } = useMessageScroller()
-  const previousMessageId = useRef(messageId)
-
-  useLayoutEffect(() => {
-    if (previousMessageId.current === messageId) return
-    previousMessageId.current = messageId
-    // Start following a new question without the spacer used by scrollAnchor.
-    // Streaming updates then use the scroller's native follow/pause behavior.
-    if (messageId) scrollToEnd({ behavior: 'auto' })
-  }, [messageId, scrollToEnd])
-
-  return null
-}
-
 function Message({
   message,
   onMessage,
   onContext,
+  onToolExpand,
   pending,
 }: {
   message: EveMessage
   onMessage: (message: string) => void
   onContext: (context: unknown) => void
+  onToolExpand: () => void
   pending?: ReactNode
 }) {
   if (message.role === 'user')
     return (
-      <ConversationMessage align="end">
-        <MessageContent>
-          <Bubble variant="muted" align="end">
-            <BubbleContent asChild>
-              <article className="whitespace-pre-wrap">
-                {message.parts.map((part, index) =>
-                  part.type === 'text' ? <span key={index}>{part.text}</span> : null,
-                )}
-              </article>
-            </BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </ConversationMessage>
+      <UserMessage>
+        {message.parts.map((part, index) => (part.type === 'text' ? <span key={index}>{part.text}</span> : null))}
+      </UserMessage>
     )
   return (
     <ConversationMessage>
@@ -557,6 +551,7 @@ function Message({
                     output={part.output}
                     onMessage={onMessage}
                     onContext={onContext}
+                    onExpand={onToolExpand}
                   />
                 )
               const failed = part.state === 'failed'
