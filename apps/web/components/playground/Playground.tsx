@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useEveAgent, type EveMessage } from 'eve/react'
-import { activeTurn, activity, idle, openInteractions } from 'eve/events'
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEveAgent, type EveMessage, type Interaction } from 'eve/react'
+import { activeTurn, activity, idle, interactions as sessionInteractions, openInteractions } from 'eve/events'
 import { Streamdown } from 'streamdown'
 import { ArrowRight, ArrowUp, Bot, Check, Circle, AlertCircle, FileJson, Info, Square } from 'lucide-react'
 import { Button } from '@workspace/ui/components/button'
@@ -233,6 +233,8 @@ function ResearchSession({
   const latestUserMessageId = messages.findLast(message => message.role === 'user')?.id
   const currentTurn = activeTurn(agent.view)
   const interactions = openInteractions(agent.view)
+  const agentQuestions = useMemo(() => sessionInteractions(agent.view).filter(isAgentTextQuestion), [agent.view])
+  const otherInteractions = interactions.filter(interaction => !isAgentTextQuestion(interaction))
   const waitingForText = interactions.some(interaction => interaction.request.allowFreeform)
   const restoring = agent.status === 'resuming'
   const unavailable = sessionUnavailable(agent.view, agent.error, commandError)
@@ -453,6 +455,9 @@ function ResearchSession({
                     <MessageScrollerItem key={message.id} messageId={message.id}>
                       <Message
                         message={message}
+                        agentQuestions={agentQuestions}
+                        replyDisabled={restoring || Boolean(unavailable)}
+                        onReply={(interactionId, text) => agent.respond([{ interactionId, text }])}
                         onMessage={send}
                         onContext={onContext}
                         onToolExpand={pauseAutoScroll}
@@ -463,7 +468,7 @@ function ResearchSession({
                 )}
               </>
             )}
-            {interactions.map(interaction => (
+            {otherInteractions.map(interaction => (
               <MessageScrollerItem key={interaction.interactionId} messageId={interaction.interactionId}>
                 {interaction.request.options?.length || !interaction.request.allowFreeform ? (
                   <CompanyChoice
@@ -535,6 +540,10 @@ function ResearchSession({
   )
 }
 
+function isAgentTextQuestion({ call, request }: Interaction) {
+  return call && Object.hasOwn(a2aAgents, call.name) && request.allowFreeform && !request.options?.length
+}
+
 function ResearchTextReply({
   prompt,
   disabled,
@@ -601,12 +610,18 @@ function ResearchTextReply({
 
 function Message({
   message,
+  agentQuestions,
+  replyDisabled,
+  onReply,
   onMessage,
   onContext,
   onToolExpand,
   pending,
 }: {
   message: EveMessage
+  agentQuestions: Interaction[]
+  replyDisabled: boolean
+  onReply: (interactionId: string, text: string) => Promise<unknown>
   onMessage: (message: string) => void
   onContext: (context: unknown) => void
   onToolExpand: () => void
@@ -656,15 +671,16 @@ function Message({
                 part.state === 'failed' || Boolean(agentOutput && 'error' in agentOutput && agentOutput.error)
               const completedAgent = Boolean(subagent) && part.state === 'completed' && !failed
               const running = !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state)
+              const questions = agentQuestions.filter(question => question.call?.callId === part.callId)
+              const waiting = questions.some(question => question.status === 'open')
               const details = part.error ?? part.output ?? part.input ?? part.inputText
               const title = subagent
                 ? `${subagent.name} Agent`
                 : Object.entries(companyTools).find(([name]) => name === part.name)?.[1].title ||
                   part.label ||
                   part.name
-              return (
+              const card = (
                 <ToolCard
-                  key={part.callId}
                   title={title}
                   icon={
                     subagent ? (
@@ -677,11 +693,13 @@ function Message({
                       <Spinner aria-hidden="true" />
                     )
                   }
-                  status={failed ? 'error' : running ? 'running' : undefined}
+                  status={failed ? 'error' : running && !waiting ? 'running' : undefined}
                   expandWhileRunning={progress.length > 0}
                   onExpand={subagent ? onToolExpand : undefined}
                   description={
-                    running ? (
+                    waiting ? (
+                      <span role="status">Waiting for your reply</span>
+                    ) : running ? (
                       progress.length > 0 && (
                         <span role="status" className="block max-w-[45vw] truncate">
                           {progress.at(-1)}
@@ -694,7 +712,7 @@ function Message({
                 >
                   {subagent ? (
                     <div className="flex min-w-0 flex-col gap-2">
-                      <AgentProgress messages={progress} running={running} completed={completedAgent} />
+                      <AgentProgress messages={progress} running={running && !waiting} completed={completedAgent} />
                       {!running &&
                         (completedAgent ? (
                           <ToolCard title="Structured output (JSON)" icon={<FileJson />} onExpand={onToolExpand}>
@@ -711,6 +729,30 @@ function Message({
                     <ToolData value={details} error={failed} />
                   )}
                 </ToolCard>
+              )
+              return (
+                <Fragment key={part.callId}>
+                  {card}
+                  {questions.map(question => {
+                    if (question.status === 'open')
+                      return (
+                        <ResearchTextReply
+                          key={question.interactionId}
+                          prompt={question.request.prompt}
+                          disabled={replyDisabled || Boolean(question.answer)}
+                          onReply={text => onReply(question.interactionId, text)}
+                        />
+                      )
+                    if (question.outcome === 'accepted' && question.answer?.text)
+                      return (
+                        <Fragment key={question.interactionId}>
+                          <p className="ms-6 text-sm whitespace-pre-line">{question.request.prompt}</p>
+                          <UserMessage>{question.answer.text}</UserMessage>
+                        </Fragment>
+                      )
+                    return null
+                  })}
+                </Fragment>
               )
             }
             return null
