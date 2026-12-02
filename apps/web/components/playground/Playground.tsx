@@ -15,6 +15,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@works
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@workspace/ui/components/empty'
 import { Field, FieldGroup, FieldLabel } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
+import { Questionnaire } from '@workspace/ui/components/questionnaire'
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from '@workspace/ui/components/input-group'
 import { cn } from '@workspace/ui/lib/utils'
 import {
@@ -543,14 +544,14 @@ function ResearchTextReply({
   disabled: boolean
   onReply: (text: string) => Promise<unknown>
 }) {
-  const inputId = useId()
+  const titleId = useId()
   const [text, setText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(false)
 
   return (
-    <form
-      className="space-y-2 rounded-lg border bg-card p-3"
+    <Questionnaire.Root
+      className="ms-[calc(--spacing(2)-1px)] max-w-md border-s ps-4"
       onSubmit={async event => {
         event.preventDefault()
         const reply = text.trim()
@@ -566,24 +567,35 @@ function ResearchTextReply({
         }
       }}
     >
-      <FieldLabel htmlFor={inputId} className="whitespace-pre-line">
-        {prompt}
-      </FieldLabel>
-      <div className="flex items-center gap-2">
-        <Input
-          id={inputId}
-          value={text}
-          maxLength={MAX_A2A_INPUT_LENGTH}
-          disabled={disabled || submitting}
-          onChange={event => setText(event.target.value)}
-        />
-        <Button type="submit" disabled={disabled || submitting || !text.trim()}>
-          {submitting && <Spinner aria-hidden="true" />}
-          Reply
-        </Button>
-      </div>
-      {error && <p role="alert">Could not send your reply. Try again.</p>}
-    </form>
+      <Questionnaire.Item name="reply" required className="min-w-0">
+        <Questionnaire.Title id={titleId} className="mb-2 text-sm leading-relaxed whitespace-pre-line">
+          {prompt}
+        </Questionnaire.Title>
+        <div className="flex items-center gap-2 [&>:focus-visible]:ring-2 [&>:focus-visible]:ring-inset">
+          <Questionnaire.Input
+            render={<Input />}
+            aria-labelledby={titleId}
+            autoComplete="off"
+            value={text}
+            maxLength={MAX_A2A_INPUT_LENGTH}
+            disabled={disabled || submitting}
+            onChange={event => setText(event.target.value)}
+          />
+          <Questionnaire.Submit
+            render={<Button variant="secondary" />}
+            disabled={disabled || submitting || !text.trim()}
+          >
+            {submitting && <Spinner aria-hidden="true" />}
+            Reply
+          </Questionnaire.Submit>
+        </div>
+        {error && (
+          <p role="alert" className="mt-1 text-sm text-destructive">
+            Could not send your reply. Try again.
+          </p>
+        )}
+      </Questionnaire.Item>
+    </Questionnaire.Root>
   )
 }
 
