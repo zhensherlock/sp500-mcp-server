@@ -20,6 +20,7 @@ export function ToolCard({
   description,
   children,
   keepMounted = false,
+  expandWhileRunning = false,
   onExpand,
 }: {
   title: string
@@ -28,6 +29,7 @@ export function ToolCard({
   description?: ReactNode
   children: ReactNode
   keepMounted?: boolean
+  expandWhileRunning?: boolean
   onExpand?: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -43,7 +45,7 @@ export function ToolCard({
 
   return (
     <Trace role="group" aria-label={title} data-tool={title}>
-      {running ? (
+      {running && !expandWhileRunning ? (
         <div role="status">{line}</div>
       ) : (
         <TraceCollapsible

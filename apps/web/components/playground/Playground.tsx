@@ -1,10 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEveAgent, type EveMessage } from 'eve/react'
 import { activeTurn, activity, idle, openInteractions } from 'eve/events'
 import { Streamdown } from 'streamdown'
-import { ArrowRight, ArrowUp, Check, Circle, AlertCircle, Info, Square } from 'lucide-react'
+import { ArrowRight, ArrowUp, Bot, Check, Circle, AlertCircle, FileJson, Info, Square } from 'lucide-react'
 import { Button } from '@workspace/ui/components/button'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@workspace/ui/components/alert'
 import { Message as ConversationMessage, MessageContent } from '@workspace/ui/components/message'
@@ -14,6 +14,7 @@ import { Spinner } from '@workspace/ui/components/spinner'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@workspace/ui/components/tooltip'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@workspace/ui/components/empty'
 import { Field, FieldGroup, FieldLabel } from '@workspace/ui/components/field'
+import { Input } from '@workspace/ui/components/input'
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from '@workspace/ui/components/input-group'
 import { cn } from '@workspace/ui/lib/utils'
 import {
@@ -25,9 +26,12 @@ import {
   MessageScrollerViewport,
 } from '@workspace/ui/components/message-scroller'
 import { companyTools, isMcpAppToolOutput } from '@/lib/mcp-apps/contracts'
+import { MAX_A2A_INPUT_LENGTH } from '@/lib/playground/a2a'
+import { a2aAgents } from '@/lib/playground/a2a-agents'
 import { messagesInEventOrder } from '@/lib/playground/message-order'
 import { saveConversation, sessionPosition, type SavedSession } from '@/lib/playground/history'
 import { sessionUnavailable } from '@/lib/playground/session-status'
+import { AgentProgress } from './AgentProgress'
 import { CompanyChoice } from './CompanyChoice'
 import { ConversationContext } from './ConversationContext'
 import { ConversationSidebar } from './ConversationSidebar'
@@ -38,6 +42,7 @@ import { ToolCard, ToolData } from './ToolCard'
 
 type Configuration = { configured: boolean; model: string; engine: string; contextWindow?: number }
 const STORAGE = 'sp500-research-sessions-v1'
+
 const examples = [
   {
     title: 'Explore NVIDIA',
@@ -53,6 +58,11 @@ const examples = [
     title: 'Research Tesla',
     text: 'Research Tesla: review recent news, SEC filings, and available price history. Summarize what the data shows.',
     detail: 'News · Filings · Price history',
+  },
+  {
+    title: 'Get a company brief',
+    text: 'Give me a company brief on Apple with its latest annual financials and recent news.',
+    detail: 'Apple · Annual financials · News',
   },
 ]
 
@@ -87,14 +97,15 @@ export function Playground() {
     try {
       const items = JSON.parse(localStorage.getItem(STORAGE) ?? '[]') as SavedSession[]
       const valid = Array.isArray(items)
-        ? items.filter(item => item.id && item.session?.sessionId && Array.isArray(item.events)).slice(0, 12)
+        ? items.filter(item => item?.id && item.session?.sessionId && Array.isArray(item.events)).slice(0, 12)
         : []
       savedRef.current = valid
       setSaved(valid)
-      if (valid[0]) {
-        setSelected(valid[0])
-        setKey(valid[0].id)
-        setActiveId(valid[0].id)
+      const latest = valid[0]
+      if (latest) {
+        setSelected(latest)
+        setKey(latest.id)
+        setActiveId(latest.id)
       }
     } catch {
       setStorageError('Saved conversations could not be loaded.')
@@ -119,7 +130,7 @@ export function Playground() {
         <ConversationSidebar
           sessions={saved}
           activeId={activeId}
-          onNew={() => startNew()}
+          onNew={startNew}
           onSelect={item => {
             if (activeId === item.id) return
             setDraft('')
@@ -221,6 +232,7 @@ function ResearchSession({
   const latestUserMessageId = messages.findLast(message => message.role === 'user')?.id
   const currentTurn = activeTurn(agent.view)
   const interactions = openInteractions(agent.view)
+  const waitingForText = interactions.some(interaction => interaction.request.allowFreeform)
   const restoring = agent.status === 'resuming'
   const unavailable = sessionUnavailable(agent.view, agent.error, commandError)
   const busy = !restoring && !unavailable && (agent.status !== 'idle' || Boolean(currentTurn))
@@ -240,7 +252,11 @@ function ResearchSession({
     ) : (
       <div role="status" className="flex items-center gap-2 text-sm leading-6 text-muted-foreground">
         <Spinner aria-hidden="true" />
-        {interactions.length ? 'Waiting for your choice' : 'Research in progress…'}
+        {waitingForText
+          ? 'Waiting for your reply'
+          : interactions.length
+            ? 'Waiting for your choice'
+            : 'Research in progress…'}
       </div>
     ))
   const hasMessages = messages.length > 0
@@ -402,8 +418,8 @@ function ResearchSession({
                     </EmptyHeader>
                     <EmptyContent className="max-w-none items-stretch gap-4">
                       {composer}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="text-xs text-muted-foreground">Try asking</span>
+                      <div className="flex items-center gap-1 overflow-x-auto p-1">
+                        <span className="shrink-0 text-xs text-muted-foreground">Try asking</span>
                         {examples.map(example => (
                           <Button
                             key={example.title}
@@ -448,12 +464,21 @@ function ResearchSession({
             )}
             {interactions.map(interaction => (
               <MessageScrollerItem key={interaction.interactionId} messageId={interaction.interactionId}>
-                <CompanyChoice
-                  prompt={interaction.request.prompt}
-                  options={interaction.request.options ?? []}
-                  disabled={restoring || unavailable}
-                  onChoose={optionId => agent.respond([{ interactionId: interaction.interactionId, optionId }])}
-                />
+                {interaction.request.options?.length || !interaction.request.allowFreeform ? (
+                  <CompanyChoice
+                    prompt={interaction.request.prompt}
+                    options={interaction.request.options ?? []}
+                    disabled={restoring || unavailable}
+                    onChoose={optionId => agent.respond([{ interactionId: interaction.interactionId, optionId }])}
+                  />
+                ) : null}
+                {interaction.request.allowFreeform && (
+                  <ResearchTextReply
+                    prompt={interaction.request.prompt}
+                    disabled={restoring || Boolean(unavailable)}
+                    onReply={text => agent.respond([{ interactionId: interaction.interactionId, text }])}
+                  />
+                )}
               </MessageScrollerItem>
             ))}
             {(unavailable || agent.error || commandError) && (
@@ -509,6 +534,59 @@ function ResearchSession({
   )
 }
 
+function ResearchTextReply({
+  prompt,
+  disabled,
+  onReply,
+}: {
+  prompt: string
+  disabled: boolean
+  onReply: (text: string) => Promise<unknown>
+}) {
+  const inputId = useId()
+  const [text, setText] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState(false)
+
+  return (
+    <form
+      className="space-y-2 rounded-lg border bg-card p-3"
+      onSubmit={async event => {
+        event.preventDefault()
+        const reply = text.trim()
+        if (disabled || submitting || !reply) return
+        setSubmitting(true)
+        setError(false)
+        try {
+          await onReply(reply)
+        } catch {
+          setError(true)
+        } finally {
+          setSubmitting(false)
+        }
+      }}
+    >
+      <FieldLabel htmlFor={inputId} className="whitespace-pre-line">
+        {prompt}
+      </FieldLabel>
+      <div className="flex items-center gap-2">
+        <Input
+          id={inputId}
+          value={text}
+          maxLength={MAX_A2A_INPUT_LENGTH}
+          disabled={disabled || submitting}
+          onChange={event => setText(event.target.value)}
+        />
+        <Button type="submit" disabled={disabled || submitting || !text.trim()}>
+          {submitting && <Spinner aria-hidden="true" />}
+          Reply
+        </Button>
+      </div>
+      {error && <p role="alert">Could not send your reply. Try again.</p>}
+    </form>
+  )
+}
+
 function Message({
   message,
   onMessage,
@@ -554,17 +632,31 @@ function Message({
                     onExpand={onToolExpand}
                   />
                 )
-              const failed = part.state === 'failed'
+              const subagent = Object.entries(a2aAgents).find(([name]) => name === part.name)?.[1]
+              const agentOutput = subagent && part.output && typeof part.output === 'object' ? part.output : undefined
+              const progress =
+                agentOutput && 'progress' in agentOutput && Array.isArray(agentOutput.progress)
+                  ? agentOutput.progress.filter(
+                      (message): message is string => typeof message === 'string' && !!message.trim(),
+                    )
+                  : []
+              const failed =
+                part.state === 'failed' || Boolean(agentOutput && 'error' in agentOutput && agentOutput.error)
+              const completedAgent = Boolean(subagent) && part.state === 'completed' && !failed
               const running = !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state)
-              const title =
-                Object.entries(companyTools).find(([name]) => name === part.name)?.[1].title || part.label || part.name
+              const details = part.error ?? part.output ?? part.input ?? part.inputText
+              const title = subagent
+                ? `${subagent.name} Agent`
+                : Object.entries(companyTools).find(([name]) => name === part.name)?.[1].title ||
+                  part.label ||
+                  part.name
               return (
                 <ToolCard
                   key={part.callId}
                   title={title}
                   icon={
-                    failed ? (
-                      <Circle />
+                    subagent ? (
+                      <Bot aria-hidden="true" />
                     ) : part.state === 'completed' ? (
                       <Check />
                     ) : !running ? (
@@ -574,9 +666,38 @@ function Message({
                     )
                   }
                   status={failed ? 'error' : running ? 'running' : undefined}
-                  description={!running ? <span className="capitalize">{part.state}</span> : undefined}
+                  expandWhileRunning={progress.length > 0}
+                  onExpand={subagent ? onToolExpand : undefined}
+                  description={
+                    running ? (
+                      progress.length > 0 && (
+                        <span role="status" className="block max-w-[45vw] truncate">
+                          {progress.at(-1)}
+                        </span>
+                      )
+                    ) : (
+                      <span className="capitalize">{failed ? 'Failed' : completedAgent ? 'Complete' : part.state}</span>
+                    )
+                  }
                 >
-                  <ToolData value={part.error ?? part.output ?? part.input ?? part.inputText} error={failed} />
+                  {subagent ? (
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <AgentProgress messages={progress} running={running} completed={completedAgent} />
+                      {!running &&
+                        (completedAgent ? (
+                          <ToolCard title="Structured output (JSON)" icon={<FileJson />} onExpand={onToolExpand}>
+                            <ToolData value={details} />
+                          </ToolCard>
+                        ) : (
+                          <ToolData
+                            value={agentOutput && 'error' in agentOutput ? agentOutput.error : details}
+                            error={failed}
+                          />
+                        ))}
+                    </div>
+                  ) : (
+                    <ToolData value={details} error={failed} />
+                  )}
                 </ToolCard>
               )
             }
