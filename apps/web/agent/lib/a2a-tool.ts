@@ -13,10 +13,17 @@ import { isA2ATaskMissing, streamA2AReply } from '../../lib/playground/a2a-clien
 
 type ProgressEvent = { progress: string } | { done: true }
 type RoundResult = Pick<A2AReply, 'state' | 'parts' | 'artifacts' | 'continuation'> | { error: string }
+type Clarification = { question: string; userReply: string }
 type A2AToolOutput = { progress: string[] } & (
   | { kind: 'progress' }
   | { kind: 'error'; error: string }
-  | { kind: 'result'; state: string; parts: A2AContentPart[]; artifacts: A2AArtifact[] }
+  | {
+      kind: 'result'
+      state: string
+      parts: A2AContentPart[]
+      artifacts: A2AArtifact[]
+      clarifications?: Clarification[]
+    }
 )
 const maxRequests = 6
 
@@ -59,6 +66,7 @@ export async function* runA2ATool(
   let text = request
   let continuation: A2ARequest['continuation']
   let progress: string[] = []
+  const clarifications: Clarification[] = []
 
   for (let round = 0; round < maxRequests; round++) {
     const hook = createHook<ProgressEvent>()
@@ -90,19 +98,19 @@ export async function* runA2ATool(
         kind: 'result',
         progress,
         state: result.state,
+        ...(clarifications.length ? { clarifications } : {}),
         parts: result.parts ?? [],
         artifacts: result.artifacts ?? [],
       }
     }
     if (round + 1 === maxRequests) break
 
-    const answer = await ctx.ask({
-      prompt: message?.trim() ? message : 'Please provide more information.',
-      allowFreeform: true,
-    })
+    const question = message?.trim() ? message : 'Please provide more information.'
+    const answer = await ctx.ask({ prompt: question, allowFreeform: true })
     const reply = answer.status === 'answered' ? answer.text?.trim() : undefined
     if (!reply) return { kind: 'error', progress, error: `The question from ${name} was not answered.` }
     if (reply.length > MAX_A2A_INPUT_LENGTH) return { kind: 'error', progress, error: 'Please use a shorter reply.' }
+    clarifications.push({ question, userReply: reply })
     text = reply
   }
 
@@ -112,5 +120,6 @@ export async function* runA2ATool(
 export function toModelOutput(output: A2AToolOutput): ToolModelOutput {
   if (output.kind === 'error') return { type: 'text', value: output.error }
   if (output.kind === 'progress') return { type: 'text', value: 'The agent did not return a result.' }
-  return { type: 'json', value: { state: output.state, parts: output.parts, artifacts: output.artifacts } }
+  const { state, clarifications, parts, artifacts } = output
+  return { type: 'json', value: { state, ...(clarifications?.length ? { clarifications } : {}), parts, artifacts } }
 }

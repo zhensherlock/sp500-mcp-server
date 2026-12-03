@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { PassThrough } from 'node:stream'
 import type { WorkflowToolContext } from 'eve/tools'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { runA2ATool } from '../../agent/lib/a2a-tool'
+import { runA2ATool, toModelOutput } from '../../agent/lib/a2a-tool'
 import type { A2AToolConfig } from '../../lib/playground/a2a-agents'
 
 // Exercise the real workflow loop and SDK over HTTP. Only Eve's durable hooks run in memory.
@@ -29,7 +29,7 @@ vi.mock('eve/workflow/api', () => ({
   resumeHook: async (token: string, event: unknown) => hooks.get(token)!.write(event),
 }))
 
-async function startAgent(name: string, question: string) {
+async function startAgent(name: string, ...questions: string[]) {
   const messages: { parts: { text: string }[]; taskId?: string; contextId?: string }[] = []
   const server = createServer(async (req, res) => {
     if (req.url === '/.well-known/agent-card.json') {
@@ -60,7 +60,8 @@ async function startAgent(name: string, question: string) {
         statusUpdate: { ...ids, status: { state, message: { parts: [{ text }] } } },
       })
     status('TASK_STATE_WORKING', name + ' working')
-    if (params.message.taskId) {
+    const question = questions[messages.length - 1]
+    if (question === undefined) {
       emit({ artifactUpdate: { ...ids, artifact: { artifactId: 'result', parts: [{ data: { name } }] } } })
       status('TASK_STATE_COMPLETED', '')
     } else {
@@ -102,6 +103,10 @@ it('keeps simultaneous tool calls, progress and follow-up answers on their origi
       progress: progress.at(-1),
       artifacts: [{ artifactId: 'result', parts: [{ data: { name: agent.name } }] }],
     })
+    expect(toModelOutput(next.value)).toMatchObject({
+      type: 'json',
+      value: { clarifications: [{ question: expectedPrompt, userReply: agent.name + ' answer' }] },
+    })
   }
   await Promise.all([
     invoke({ name: 'First', url: first.origin }, second.origin, question),
@@ -120,4 +125,33 @@ it('keeps simultaneous tool calls, progress and follow-up answers on their origi
     })
   }
   expect(hooks.size).toBe(0)
+})
+
+it.each([
+  { scenario: 'no follow-up', clarifications: [] },
+  {
+    scenario: 'two follow-ups',
+    clarifications: [
+      { question: 'Which company?', userReply: 'AAPL' },
+      { question: 'Which reporting period?', userReply: 'Latest annual report' },
+    ],
+  },
+])('preserves the model-facing result for $scenario', async ({ clarifications }) => {
+  const { origin } = await startAgent('Brief', ...clarifications.map(({ question }) => question))
+  const ask = vi.fn()
+  for (const { userReply } of clarifications) ask.mockResolvedValueOnce({ status: 'answered', text: userReply })
+  const ctx = { callId: crypto.randomUUID(), abortSignal: new AbortController().signal, ask }
+  const run = runA2ATool({ name: 'Brief', url: origin }, 'ZQXQX', ctx as unknown as WorkflowToolContext)
+  let next = await run.next()
+  while (!next.done) next = await run.next()
+  expect(ask).toHaveBeenCalledTimes(clarifications.length)
+  expect(toModelOutput(next.value)).toEqual({
+    type: 'json',
+    value: {
+      state: 'TASK_STATE_COMPLETED',
+      parts: [],
+      artifacts: [{ artifactId: 'result', name: '', parts: [{ data: { name: 'Brief' } }] }],
+      ...(clarifications.length ? { clarifications } : {}),
+    },
+  })
 })
