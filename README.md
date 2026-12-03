@@ -37,7 +37,7 @@ support continue with the first match.
 
 ### Prerequisites
 
-- Node.js 24
+- Node.js 24.22.1 or later in the 24.x line (required by MCP Inspector)
 - pnpm 10
 - Supabase project with the S&P 500 data tables used by the tools
 
@@ -73,6 +73,8 @@ pnpm dev
 
 The Next.js web app runs on `http://localhost:3000`; the MCP endpoint is `http://localhost:3000/mcp`. The `apps/web-app` dev server proxies `/mcp` to port 3000 when run separately.
 
+MCP Inspector listens on `127.0.0.1` with API token authentication disabled for local development. Open `http://127.0.0.1:6274`, connect to the preconfigured MCP endpoint, and open **Tools** to try the six server tools.
+
 ## Commands
 
 ```sh
@@ -87,6 +89,7 @@ Focused commands:
 
 ```sh
 pnpm --filter @apps/web dev
+pnpm --filter @apps/inspector dev
 pnpm --filter @apps/web-app dev
 pnpm --filter @apps/web-app build
 pnpm exec tsc -p apps/web/tsconfig.json --noEmit

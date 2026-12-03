@@ -1,0 +1,11 @@
+{
+  "name": "@apps/inspector",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "HOST=127.0.0.1 DANGEROUSLY_OMIT_AUTH=true mcp-inspector --web --server-url http://localhost:3000/mcp --transport http --protocol-era modern"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/inspector": "2.17.0"
+  }
+}
