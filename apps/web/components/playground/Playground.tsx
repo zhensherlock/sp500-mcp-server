@@ -745,10 +745,15 @@ function Message({
                       )
                     if (question.outcome === 'accepted' && question.answer?.text)
                       return (
-                        <Fragment key={question.interactionId}>
-                          <p className="ms-6 text-sm whitespace-pre-line">{question.request.prompt}</p>
-                          <UserMessage>{question.answer.text}</UserMessage>
-                        </Fragment>
+                        <UserMessage key={question.interactionId}>
+                          <blockquote
+                            aria-label="Agent question"
+                            className="mb-1.5 max-w-prose border-s-2 border-muted-foreground/40 ps-2.5 text-xs leading-relaxed wrap-anywhere text-muted-foreground"
+                          >
+                            {question.request.prompt}
+                          </blockquote>
+                          <p>{question.answer.text}</p>
+                        </UserMessage>
                       )
                     return null
                   })}
