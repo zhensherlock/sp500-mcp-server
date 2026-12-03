@@ -77,10 +77,7 @@ export function ConversationSidebar({
                           setOpenMobile(false)
                         }}
                       >
-                        <span className="min-w-0">
-                          <span className="block truncate">{item.title}</span>
-                          <span className="block text-xs text-muted-foreground">S&P 500 Research</span>
-                        </span>
+                        <span className="truncate">{item.title}</span>
                       </SidebarMenuButton>
                       <Tooltip>
                         <TooltipTrigger asChild>
