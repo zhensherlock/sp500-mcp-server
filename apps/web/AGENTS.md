@@ -34,3 +34,11 @@
 - Rebuild embedded MCP App HTML with `pnpm --filter @apps/web-app build` before testing resource reads after `apps/web-app` changes.
 - `/api/logo/*` proxies Logo.dev and requires `LOGO_DEV_TOKEN`; avoid passing user-supplied `token` query params through.
 - `postcss.config.js` re-exports `@workspace/ui/postcss.config`; global Tailwind tokens live in `packages/ui/src/styles/globals.css`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
