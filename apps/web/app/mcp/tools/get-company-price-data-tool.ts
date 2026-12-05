@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { McpServer, ServerContext } from '@modelcontextprotocol/server'
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server'
 import { supabase } from '../utils/supabase'
-import { getCompanySymbol } from '@/app/[transport]/utils'
+import { getCompanySymbol } from '@/app/mcp/utils'
 import { registerHtmlAppResource } from './app-resource'
 
 const RESOURCE_URI = 'ui://sp500/company-price-data.html'

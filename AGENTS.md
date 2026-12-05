@@ -5,7 +5,7 @@
 - pnpm `10.33.4` workspace on Node 22 (`.nvmrc`) with Turbo over `apps/*`: main Next.js app in `apps/web`, embedded MCP App HTML in `apps/web-app`, HyperFrames promo video project in `apps/promo-video`, shared shadcn/Tailwind primitives in `packages/ui`.
 - Nested `AGENTS.md` files in `apps/web`, `apps/web-app`, `apps/promo-video`, and `packages/ui` contain scoped instructions; read the nearest one before editing there.
 - MCP server entrypoint is `apps/web/app/mcp/route.ts`; it uses stateless `mcp-handler` v2 and serves modern and legacy Streamable HTTP at `/mcp`.
-- `apps/web-app` builds one single-file HTML resource per `src/pages/*` into `apps/web-app/dist/*.html`; `apps/web/app/[transport]/tools/app-resource.ts` reads those files via `process.cwd() + '../web-app/dist'`.
+- `apps/web-app` builds one single-file HTML resource per `src/pages/*` into `apps/web-app/dist/*.html`; `apps/web/app/mcp/tools/app-resource.ts` reads those files via `process.cwd() + '../web-app/dist'`.
 - `apps/web-app/dist` is gitignored generated output. Rebuild it locally before testing MCP App resource reads; do not hand-edit generated HTML.
 - `apps/promo-video` is a HyperFrames HTML video composition package. Source lives in `index.html`, visual direction in `DESIGN.md`, storyboard in `storyboard.md`, reusable media under `assets/`, and generated render output under `renders/`.
 
@@ -23,7 +23,7 @@
 
 ## Runtime And Test Gotchas
 
-- `.env*` is gitignored. `apps/web/app/[transport]/utils/supabase.ts` eagerly exports `supabase = getSupabaseClient()`, so missing `SUPABASE_URL` or `SUPABASE_ANON_KEY` throws during import.
+- `.env*` is gitignored. `apps/web/app/mcp/utils/supabase.ts` eagerly exports `supabase = getSupabaseClient()`, so missing `SUPABASE_URL` or `SUPABASE_ANON_KEY` throws during import.
 - Vitest setup connects a real MCP client to `http://localhost:3000/mcp`; tests fail without the dev server and real Supabase data.
 - Turbo forwards these env vars to app tasks: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `LOGO_DEV_TOKEN`.
 - `LOGO_DEV_TOKEN` is only required for the `/api/logo/*` proxy.
@@ -32,7 +32,7 @@
 
 - Exposed tools are `get_company_info`, `get_company_news`, `get_company_officers`, `get_company_filings`, `get_company_financials`, and `get_company_price_data`.
 - `search_companies` is intentionally internal. User-facing tools resolve the `query` through `getCompanySymbol`, which elicits a company choice when the MCP client supports elicitation and otherwise uses the first match.
-- Tool files live in `apps/web/app/[transport]/tools/<name>-tool.ts`, use Zod input schemas, and return MCP text content whose `text` is a JSON string or a short error/no-results message.
+- Tool files live in `apps/web/app/mcp/tools/<name>-tool.ts`, use Zod input schemas, and return MCP text content whose `text` is a JSON string or a short error/no-results message.
 - To add a tool, export `register<Name>Tool` from `tools/index.ts`, call it in `route.ts`, add/update `apps/web/app/tools/data.ts`, and add an integration test under `apps/web/tests/tools/`.
 - Every exposed tool should register a matching MCP App resource with `_meta.ui.resourceUri`; add the page in `apps/web-app/src/pages`, then run `pnpm --filter @apps/web-app build`.
 

@@ -6,7 +6,7 @@ import {
   registerGetCompanyNewsTool,
   registerGetCompanyOfficersTool,
   registerGetCompanyPriceDataTool,
-} from '../[transport]/tools'
+} from './tools'
 import { runWithRequestOrigin } from './request-context'
 
 const mcpHandler = createMcpHandler(

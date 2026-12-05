@@ -99,4 +99,4 @@ const res = await client.callTool({
 
 ## File Location
 
-`app/[transport]/tools/get-company-officers-tool.ts`
+`app/mcp/tools/get-company-officers-tool.ts`

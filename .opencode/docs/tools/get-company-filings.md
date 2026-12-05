@@ -69,7 +69,7 @@ Get SEC filings history for a company, supports filtering by symbol, date range,
 
 ## Query Logic
 
-1. Resolve `query` to a stock symbol using `getCompanySymbol` utility (from `@/app/[transport]/utils`)
+1. Resolve `query` to a stock symbol using `getCompanySymbol` utility (from `@/app/mcp/utils`)
 2. Filter by `symbol` using `.eq("symbol", symbol)`
 3. Optional `filing_type` filter using `.ilike()` (case-insensitive partial match)
 4. Optional `start_date` filter using `.gte("filing_date", start_date)`
@@ -122,4 +122,4 @@ const res = await client.callTool({
 
 ## File Location
 
-`app/[transport]/tools/get-company-filings-tool.ts`
+`app/mcp/tools/get-company-filings-tool.ts`

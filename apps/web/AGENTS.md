@@ -16,14 +16,14 @@
 
 ## MCP Server
 
-- MCP entrypoint is `app/mcp/route.ts`; it registers tools from `app/[transport]/tools/index.ts` and uses stateless `mcp-handler` v2.
+- MCP entrypoint is `app/mcp/route.ts`; it registers tools from `app/mcp/tools/index.ts` and uses stateless `mcp-handler` v2.
 - Local callers and the web tool tester use Streamable HTTP at `/mcp`.
-- Tool modules import the eager `supabase` export from `app/[transport]/utils/supabase.ts`; missing `SUPABASE_URL` or `SUPABASE_ANON_KEY` throws during import.
+- Tool modules import the eager `supabase` export from `app/mcp/utils/supabase.ts`; missing `SUPABASE_URL` or `SUPABASE_ANON_KEY` throws during import.
 - User-facing tools resolve `query` through `getCompanySymbol`; clients with elicitation choose a company, clients without it get the first search match.
 
 ## Tool Changes
 
-- Add tools under `app/[transport]/tools/<name>-tool.ts`, export them from `tools/index.ts`, and call `register<Name>Tool(server)` in `route.ts`.
+- Add tools under `app/mcp/tools/<name>-tool.ts`, export them from `tools/index.ts`, and call `register<Name>Tool(server)` in `route.ts`.
 - Keep tool responses as MCP text content with `text` containing JSON, or a short error/no-results message; the embedded app parser depends on this shape.
 - Update `app/tools/data.ts` when a tool is added or its inputs/return shape change; `app/api/tools/call/route.ts` POSTs JSON-RPC to `/mcp` for that tool tester.
 - Each exposed tool should attach `_meta.ui.resourceUri` and call `registerHtmlAppResource`; matching HTML must exist in `../web-app/dist`.

@@ -29,7 +29,7 @@ support continue with the first match.
 - **Web app**: Next.js 16 App Router, React 19, TypeScript strict mode (`apps/web`)
 - **MCP Apps**: Vite single-file React pages built from `apps/web-app` and served as tool UI resources
 - **MCP**: `mcp-handler` v2 at `apps/web/app/mcp/route.ts`; `/mcp` serves modern and legacy Streamable HTTP
-- **Database**: Supabase client at `apps/web/app/[transport]/utils/supabase.ts`
+- **Database**: Supabase client at `apps/web/app/mcp/utils/supabase.ts`
 - **UI**: shared shadcn/Tailwind primitives in `packages/ui`
 - **Agent playground**: Eve, direct OpenAI access, and interactive MCP Apps at `/playground`; see [setup and architecture](apps/web/PLAYGROUND.md)
 
@@ -124,8 +124,8 @@ pnpm coverage
 ```text
 apps/web/
   app/mcp/route.ts              MCP Streamable HTTP GET/POST handler
-  app/[transport]/tools/        MCP tool registrations
-  app/[transport]/utils/        Supabase and symbol resolution
+  app/mcp/tools/                MCP tool registrations
+  app/mcp/utils/                Supabase and symbol resolution
   app/api/tools/call/route.ts   HTTP proxy for the web tool tester
   app/tools/                    Tool catalog page
   components/                   App-specific UI
@@ -140,7 +140,7 @@ packages/ui/
   src/styles/globals.css        Shared Tailwind CSS
 ```
 
-`apps/web/app/[transport]/tools/app-resource.ts` reads generated HTML from `apps/web-app/dist`, so rebuild `apps/web-app` after changing embedded MCP App pages.
+`apps/web/app/mcp/tools/app-resource.ts` reads generated HTML from `apps/web-app/dist`, so rebuild `apps/web-app` after changing embedded MCP App pages.
 
 ## Vercel Deployment
 

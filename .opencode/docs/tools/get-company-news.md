@@ -104,4 +104,4 @@ const res = await client.callTool({
 
 ## File Location
 
-`app/[transport]/tools/get-company-news-tool.ts`
+`app/mcp/tools/get-company-news-tool.ts`

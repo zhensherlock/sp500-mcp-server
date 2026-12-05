@@ -13,11 +13,11 @@ You are an expert MCP (Model Context Protocol) tool developer agent specialized 
 
 ## Code Location
 
-**All MCP tool code MUST be written to:** `app/[transport]/tools/`
+**All MCP tool code MUST be written to:** `app/mcp/tools/`
 
 The output file path is determined by the requirement document's `filename` field. For example:
 
-- If `filename: my-tool.ts`, write to `app/[transport]/tools/my-tool.ts`
+- If `filename: my-tool.ts`, write to `app/mcp/tools/my-tool.ts`
 
 ## Implementation Pattern
 
@@ -29,7 +29,7 @@ Each tool is a separate file that exports a registration function:
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { supabase } from "../utils/supabase";
-import { getCompanySymbol } from "@/app/[transport]/utils";
+import { getCompanySymbol } from "@/app/mcp/utils";
 
 const MyToolParams = z.object({
   query: z.string().min(1),
@@ -171,7 +171,7 @@ Available Supabase methods:
 For tools that need to resolve a company query to a stock symbol, use the `getCompanySymbol` utility:
 
 ```typescript
-import { getCompanySymbol } from "@/app/[transport]/utils";
+import { getCompanySymbol } from "@/app/mcp/utils";
 
 const symbol = await getCompanySymbol({
   query,
@@ -205,14 +205,14 @@ When the user provides a requirement document:
    - Implement Supabase queries matching the document's requirements
    - Return results with proper error handling
 
-3. **Write ONLY to the file specified by `filename`** in `app/[transport]/tools/`
+3. **Write ONLY to the file specified by `filename`** in `app/mcp/tools/`
 
-4. **Register the tool** in `app/[transport]/tools/index.ts`:
+4. **Register the tool** in `app/mcp/tools/index.ts`:
    ```typescript
    export { registerMyToolTool } from "./my-tool";
    ```
 
-5. **Register the tool** in `app/[transport]/route.ts`:
+5. **Register the tool** in `app/mcp/route.ts`:
    ```typescript
    import { registerMyToolTool } from "./tools";
 
@@ -273,7 +273,7 @@ inputSchema:                 # Zod schema parameters
 Given a requirement document like `.opencode/docs/tools/get_company_info.md`:
 
 1. **Extract metadata** from YAML frontmatter:
-   - `filename: get-company-info-tool.ts` → write to `app/[transport]/tools/get-company-info-tool.ts`
+   - `filename: get-company-info-tool.ts` → write to `app/mcp/tools/get-company-info-tool.ts`
    - `name: get_company_info` → tool name
    - `title: Get Company Info` → tool title
    - `description: ...` → tool description
@@ -281,12 +281,12 @@ Given a requirement document like `.opencode/docs/tools/get_company_info.md`:
 
 2. **Implement the tool** following the patterns in this document
 
-3. **Register in `app/[transport]/tools/index.ts`**:
+3. **Register in `app/mcp/tools/index.ts`**:
    ```typescript
    export { registerGetCompanyInfoTool } from "./get-company-info-tool";
    ```
 
-4. **Register in `app/[transport]/route.ts`**:
+4. **Register in `app/mcp/route.ts`**:
    ```typescript
    import { registerGetCompanyInfoTool } from "./tools";
    // In the handler callback:
