@@ -33,7 +33,7 @@
 - Exposed tools are `get_company_info`, `get_company_news`, `get_company_officers`, `get_company_filings`, `get_company_financials`, and `get_company_price_data`.
 - `search_companies` is intentionally internal. User-facing tools resolve the `query` through `getCompanySymbol`, which elicits a company choice when the MCP client supports elicitation and otherwise uses the first match.
 - Tool files live in `apps/web/app/mcp/tools/<name>-tool.ts`, use Zod input schemas, and return MCP text content whose `text` is a JSON string or a short error/no-results message.
-- To add a tool, export `register<Name>Tool` from `tools/index.ts`, call it in `route.ts`, add/update `apps/web/app/tools/data.ts`, and add an integration test under `apps/web/tests/tools/`.
+- To add a tool, call `register<Name>Tool(server)` inside `registerTools` in `tools/index.ts`, add/update `apps/web/app/tools/data.ts`, and add an integration test under `apps/web/tests/tools/`.
 - Every exposed tool should register a matching MCP App resource with `_meta.ui.resourceUri`; add the page in `apps/web-app/src/pages`, then run `pnpm --filter @apps/web-app build`.
 
 ## App/UI Boundaries

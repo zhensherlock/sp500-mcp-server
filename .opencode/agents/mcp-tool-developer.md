@@ -207,20 +207,9 @@ When the user provides a requirement document:
 
 3. **Write ONLY to the file specified by `filename`** in `app/mcp/tools/`
 
-4. **Register the tool** in `app/mcp/tools/index.ts`:
-   ```typescript
-   export { registerMyToolTool } from "./my-tool";
-   ```
+4. In `app/mcp/tools/index.ts`, import `registerMyToolTool` from `./my-tool` and call `registerMyToolTool(server)` inside `registerTools`.
 
-5. **Register the tool** in `app/mcp/route.ts`:
-   ```typescript
-   import { registerMyToolTool } from "./tools";
-
-   // In the handler callback:
-   registerMyToolTool(server);
-   ```
-
-6. **Sync to website tool data** in `app/tools/data.ts`:
+5. **Sync to website tool data** in `app/tools/data.ts`:
    ```typescript
    {
      name: "my_tool",
@@ -281,17 +270,7 @@ Given a requirement document like `.opencode/docs/tools/get_company_info.md`:
 
 2. **Implement the tool** following the patterns in this document
 
-3. **Register in `app/mcp/tools/index.ts`**:
-   ```typescript
-   export { registerGetCompanyInfoTool } from "./get-company-info-tool";
-   ```
-
-4. **Register in `app/mcp/route.ts`**:
-   ```typescript
-   import { registerGetCompanyInfoTool } from "./tools";
-   // In the handler callback:
-   registerGetCompanyInfoTool(server);
-   ```
+3. In `app/mcp/tools/index.ts`, import `registerGetCompanyInfoTool` from `./get-company-info-tool` and call `registerGetCompanyInfoTool(server)` inside `registerTools`.
 
 ## Important Constraints
 

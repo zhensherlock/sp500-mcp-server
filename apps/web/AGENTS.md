@@ -23,7 +23,7 @@
 
 ## Tool Changes
 
-- Add tools under `app/mcp/tools/<name>-tool.ts`, export them from `tools/index.ts`, and call `register<Name>Tool(server)` in `route.ts`.
+- Add tools under `app/mcp/tools/<name>-tool.ts` and call `register<Name>Tool(server)` inside `registerTools` in `app/mcp/tools/index.ts`.
 - Keep tool responses as MCP text content with `text` containing JSON, or a short error/no-results message; the embedded app parser depends on this shape.
 - Update `app/tools/data.ts` when a tool is added or its inputs/return shape change; `app/api/tools/call/route.ts` POSTs JSON-RPC to `/mcp` for that tool tester.
 - Each exposed tool should attach `_meta.ui.resourceUri` and call `registerHtmlAppResource`; matching HTML must exist in `../web-app/dist`.

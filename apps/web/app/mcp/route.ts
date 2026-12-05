@@ -1,22 +1,10 @@
 import { createMcpHandler, getPublicOrigin } from 'mcp-handler'
-import {
-  registerGetCompanyFilingsTool,
-  registerGetCompanyFinancialsTool,
-  registerGetCompanyInfoTool,
-  registerGetCompanyNewsTool,
-  registerGetCompanyOfficersTool,
-  registerGetCompanyPriceDataTool,
-} from './tools'
 import { runWithRequestOrigin } from './request-context'
+import { registerTools } from './tools'
 
 const mcpHandler = createMcpHandler(
   server => {
-    registerGetCompanyInfoTool(server)
-    registerGetCompanyNewsTool(server)
-    registerGetCompanyOfficersTool(server)
-    registerGetCompanyFilingsTool(server)
-    registerGetCompanyFinancialsTool(server)
-    registerGetCompanyPriceDataTool(server)
+    registerTools(server)
   },
   {
     serverInfo: {
