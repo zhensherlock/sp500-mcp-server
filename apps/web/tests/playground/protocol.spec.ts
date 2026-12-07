@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, assert, describe, expect, it, vi } from 'vitest'
 import { callMcpTool, parseRpcResponse } from '../../lib/mcp-apps/protocol'
 import { companyChoice } from '../../lib/mcp-apps/contracts'
 import {
@@ -21,26 +21,71 @@ describe('stateless MCP adapter', () => {
     )
     expect(() => parseRpcResponse('{"error":{"message":"No such tool"}}', 'application/json')).toThrow('No such tool')
   })
-  it('sends the required routing headers and persists selection continuation', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(Response.json({ jsonrpc: '2.0', id: 1, result: { content: [], resultType: 'complete' } }))
-    vi.stubGlobal('fetch', fetch)
-    await callMcpTool(
-      'get_company_info',
-      { query: 'Bank' },
-      { requestState: 'opaque', inputResponses: { company: { action: 'accept', content: { companyName: 'BAC' } } } },
-    )
-    const init = fetch.mock.calls[0][1]
-    expect(init.headers).toMatchObject({
+  it('retries the original call with a fresh ID and the company selection', async () => {
+    const inputRequired = {
+      resultType: 'input_required',
+      requestState: 'opaque',
+      inputRequests: {
+        company: {
+          method: 'elicitation/create',
+          params: {
+            mode: 'form',
+            message: 'Choose a company',
+            requestedSchema: {
+              type: 'object',
+              properties: { companyName: { type: 'string', enum: ['BAC', 'BK'] } },
+              required: ['companyName'],
+            },
+          },
+        },
+      },
+    }
+    const complete = { resultType: 'complete', content: [{ type: 'text', text: 'BAC' }] }
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      const request = JSON.parse(init.body as string)
+      const result = request.params.inputResponses ? complete : inputRequired
+      return Response.json({ jsonrpc: '2.0', id: request.id, result })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const name = 'get_company_info'
+    const args = { query: 'Bank' }
+    const first = await callMcpTool(name, args)
+    assert(first.status === 'input_required')
+
+    const inputResponses = { company: { action: 'accept' as const, content: { companyName: 'BAC' } } }
+    const resumed = await callMcpTool(name, args, { requestState: first.pending.requestState, inputResponses })
+    expect(resumed).toEqual({ status: 'completed', result: complete })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const [initial, retry] = fetchMock.mock.calls.map(([, init]) => init)
+    const routingHeaders = {
       'MCP-Protocol-Version': '2026-07-28',
       'Mcp-Method': 'tools/call',
-      'Mcp-Name': 'get_company_info',
+      'Mcp-Name': name,
+    }
+    expect(initial.headers).toMatchObject(routingHeaders)
+    expect(retry.headers).toMatchObject(routingHeaders)
+
+    const firstRequest = JSON.parse(initial.body as string)
+    const retryRequest = JSON.parse(retry.body as string)
+    expect(firstRequest).toMatchObject({
+      id: expect.any(String),
+      method: 'tools/call',
+      params: {
+        name,
+        arguments: args,
+        _meta: { 'io.modelcontextprotocol/clientCapabilities': { elicitation: { form: {} } } },
+      },
     })
-    expect(JSON.parse(init.body).params).toMatchObject({
-      requestState: 'opaque',
-      inputResponses: { company: { content: { companyName: 'BAC' } } },
-      _meta: { 'io.modelcontextprotocol/clientCapabilities': { elicitation: { form: {} } } },
+    expect(firstRequest.params).not.toHaveProperty('requestState')
+    expect(firstRequest.params).not.toHaveProperty('inputResponses')
+    expect(retryRequest.id).toEqual(expect.any(String))
+    expect(retryRequest.id).not.toBe(firstRequest.id)
+    expect(retryRequest).toEqual({
+      ...firstRequest,
+      id: retryRequest.id,
+      params: { ...firstRequest.params, requestState: 'opaque', inputResponses },
     })
   })
   it('uses the server enum as the company selection value', () => {
