@@ -12,6 +12,7 @@
         "renders/**",
         ".thumbnails/**",
         ".eve/builds/**",
+        ".eve/sandbox-cache/just-bash/templates/**",
         ".output/**"
       ],
       "env": [
