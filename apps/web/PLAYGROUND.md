@@ -65,7 +65,7 @@ Add a workflow tool in `agent/tools/` with that same tool name and a description
 - Stop requests cancel the active Eve turn. The `/api/playground/eve/*` proxy checks signed, HTTP-only session ownership cookies. The Eve channel accepts only signed internal proxy requests; visitor identity alone grants no session access. The most recent 12 conversations and their replay events are saved in this browser; removing a local entry does not delete its server-side run. Refresh reattaches to the saved session.
 - Ended, expired, stranded, and unsupported-version sessions are shown as unavailable for new messages, with a new-conversation action that preserves the unsent draft and leaves the saved transcript intact. Only transient errors offer reconnect; `session_not_ready` remains retryable. Local development sessions can be cancelled with `Development runtime snapshot is no longer available` when their owning snapshot is removed. Browser history can still display those records, but reconnect cannot revive a cancelled run.
 
-The Playground tools use HTTP and run without an Eve sandbox.
+The Playground uses Eve's default sandbox. During local development, Eve uses `just-bash` when Docker is unavailable. Self-hosted production needs Docker at build time and runtime for sandbox sessions. Vercel deployments use Vercel Sandbox. Playground tools call the MCP server over HTTP.
 
 ## Deploy in the existing Vercel project
 
@@ -82,7 +82,7 @@ Configure `OPENAI_API_KEY`, `OPENAI_MODEL` (optional), and `PLAYGROUND_SESSION_S
 
 Protected previews use Vercel's default same-project Trusted Sources rule and Secure Backend Access with OIDC Federation. Internal MCP calls, App resource reads, the tool tester, and the Eve proxy resolve a short-lived token through `@vercel/oidc` and send `x-vercel-trusted-oidc-idp-token`. No additional bypass secret or public preview access is required. An explicitly configured `VERCEL_AUTOMATION_BYPASS_SECRET` remains supported. Both credentials are restricted to HTTPS origins listed in Vercel's project deployment URL variables and are never sent to an arbitrary remote `SP500_MCP_URL`. Resolve credentials inside each request/workflow step; do not persist them in workflow results.
 
-For self-hosting, `pnpm start` starts Next and the built Eve sidecar. Local Eve workflow checkpoints live under `.eve`; preserve them when session recovery across process restarts is required. Vercel uses its managed workflow storage. Eve is pinned to `1.0.0-rc.1` because the integration APIs are still evolving.
+For self-hosting, `pnpm start` starts Next and the built Eve sidecar. Local Eve workflow checkpoints live under `.eve`; preserve them when session recovery across process restarts is required. Vercel uses its managed workflow storage.
 
 ## Validation
 

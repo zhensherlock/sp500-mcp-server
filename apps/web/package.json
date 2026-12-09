@@ -12,17 +12,18 @@
   },
   "dependencies": {
     "@a2a-js/sdk": "^1.3.0",
-    "@ai-sdk/mcp": "2.0.88",
-    "@ai-sdk/openai": "4.0.108",
-    "@ai-sdk/react": "4.0.163",
-    "@vercel/oidc": "^3.2.0",
+    "@ai-sdk/mcp": "^2.0.112",
+    "@ai-sdk/openai": "^4.0.132",
+    "@ai-sdk/react": "^4.0.198",
+    "@vercel/oidc": "^3.8.10",
     "@workspace/ui": "workspace:*",
-    "ai": "7.0.159",
-    "eve": "1.0.0-rc.1",
+    "ai": "^7.1.3",
+    "eve": "^1.10.0",
     "streamdown": "^2.8.1",
-    "undici": "^7.30.1"
+    "undici": "^7.30.5"
   },
   "devDependencies": {
-    "@apps/web-app": "workspace:*"
+    "@apps/web-app": "workspace:*",
+    "just-bash": "^3.6.0"
   }
 }
