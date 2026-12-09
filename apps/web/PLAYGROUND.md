@@ -65,7 +65,7 @@ Add a workflow tool in `agent/tools/` with that same tool name and a description
 - Stop requests cancel the active Eve turn. The `/api/playground/eve/*` proxy checks signed, HTTP-only session ownership cookies. The Eve channel accepts only signed internal proxy requests; visitor identity alone grants no session access. The most recent 12 conversations and their replay events are saved in this browser; removing a local entry does not delete its server-side run. Refresh reattaches to the saved session.
 - Ended, expired, stranded, and unsupported-version sessions are shown as unavailable for new messages, with a new-conversation action that preserves the unsent draft and leaves the saved transcript intact. Only transient errors offer reconnect; `session_not_ready` remains retryable. Local development sessions can be cancelled with `Development runtime snapshot is no longer available` when their owning snapshot is removed. Browser history can still display those records, but reconnect cannot revive a cancelled run.
 
-The default Eve sandbox is not used by these HTTP-only tools. Eve may install its development fallback, `just-bash`, which is included as a dev dependency. Production builds can report that no local sandbox provider is available; this feature does not invoke sandbox tools.
+The Playground tools use HTTP and run without an Eve sandbox.
 
 ## Deploy in the existing Vercel project
 
