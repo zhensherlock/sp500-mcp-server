@@ -9,10 +9,7 @@ const mcpHandler = createMcpHandler(
     registerEvents(server)
   },
   {
-    serverInfo: {
-      name: 'SP500-mcp',
-      version: '2.0.0',
-    },
+    serverInfo: { name: 'SP500-MCP', version: '2.0.0' },
     verboseLogs: false,
   },
 )
