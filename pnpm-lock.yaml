@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@upstash/mcp-toolkit@0.3.0':
+    hash: fe479e2940119d1ed70fee847feb4c4cceba1c8404ef5b760c467af5f9df3dbb
+    path: patches/@upstash__mcp-toolkit@0.3.0.patch
+
 importers:
 
   .:
@@ -164,6 +169,9 @@ importers:
       '@ai-sdk/react':
         specifier: ^4.0.198
         version: 4.0.198(react@19.3.1)(zod@4.6.7)
+      '@upstash/mcp-toolkit':
+        specifier: 0.3.0
+        version: 0.3.0(patch_hash=fe479e2940119d1ed70fee847feb4c4cceba1c8404ef5b760c467af5f9df3dbb)(@modelcontextprotocol/server@2.5.0)
       '@vercel/oidc':
         specifier: ^3.8.10
         version: 3.8.10
@@ -2557,6 +2565,22 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
+  '@upstash/mcp-toolkit@0.3.0':
+    resolution: {integrity: sha512-z8WztYsMPZ5GDblYxrGtTRenFXRq7Y85aLWfhooJ/AF+n+G6sO+bfXWCkYl58dHa9/8baLv3xTbp2Y3aLsHtmw==}
+    peerDependencies:
+      '@modelcontextprotocol/server': ^2.0.0
+
+  '@upstash/qstash@2.13.0':
+    resolution: {integrity: sha512-0ZWXXRZLAW68F6pmsJ7fl+D6O6DJJG67SYkOWUJYU+/3dJbigJEPFqCxLXfScwNAlmizHx6vF9nbFLPHwVlgBg==}
+
+  '@upstash/redis@1.41.1':
+    resolution: {integrity: sha512-HT5ixMRbylOM058GETYbh1DKV0Q5qL5bRf7YpOzpp3VR2YZNoYqsWznPvFWNFQEBTPcGANWoCDvA1+M2f6ub4w==}
+
+  '@upstash/workflow@1.6.0':
+    resolution: {integrity: sha512-EbM+UawpeB1HPdjJgkuNBR3s7bh6fhid3Eq87I443q2n/fu9dZUVQ1NcRide/wVFjdrMKD+aIYzRNn3WMlUpdA==}
+    peerDependencies:
+      zod: ^3.25.0 || ^4.0.0
+
   '@vercel/cli-config@0.3.1':
     resolution: {integrity: sha512-sISbygqlFXYb8qfPu/+2Cf/A8IjrlAuZePdag3EDQr2PRA455s7UZtl9Ro674CWsB/saBRmz3jEkw0YsQs8OoQ==}
 
@@ -4120,6 +4144,10 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
+  neverthrow@7.2.0:
+    resolution: {integrity: sha512-iGBUfFB7yPczHHtA8dksKTJ9E8TESNTAx1UQWW6TzMF280vo9jdPYpLUXrMN1BCkPdHFdNG3fxOt2CUad8KhAw==}
+    engines: {node: '>=18'}
+
   next@16.5.1:
     resolution: {integrity: sha512-xGxfPz9+YECp/Cc9ayKaIYvAJ9QvsHIcI3EI2dffX0f4XRN6JJTOGuys7zZVvQPfYCC5turaww9qfpUjrhGCHw==}
     engines: {node: '>=20.9.0'}
@@ -4963,6 +4991,9 @@ packages:
   uint8array-extras@1.6.0:
     resolution: {integrity: sha512-8iAasVS4wUx0gPLjH8Xtz2PeDzTSiy8QiLGu2DT3X5GU+egFEQhpnbtkehbAwjvDcxIERmCYcysiODFmE3Ud0Q==}
     engines: {node: '>=18'}
+
+  uncrypto@0.1.3:
+    resolution: {integrity: sha512-Ql87qFHB3s/De2ClA9e0gsnS6zXG27SkTiSJwjCc9MebbfapQfuPzumMIUMi38ezPZVNFcHI9sUIepeQfw8J8Q==}
 
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
@@ -7608,6 +7639,29 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
+  '@upstash/mcp-toolkit@0.3.0(patch_hash=fe479e2940119d1ed70fee847feb4c4cceba1c8404ef5b760c467af5f9df3dbb)(@modelcontextprotocol/server@2.5.0)':
+    dependencies:
+      '@modelcontextprotocol/server': 2.5.0
+      '@upstash/qstash': 2.13.0
+      '@upstash/redis': 1.41.1
+      '@upstash/workflow': 1.6.0(zod@4.6.7)
+      zod: 4.6.7
+
+  '@upstash/qstash@2.13.0':
+    dependencies:
+      jose: 5.10.0
+      neverthrow: 7.2.0
+      uncrypto: 0.1.3
+
+  '@upstash/redis@1.41.1':
+    dependencies:
+      uncrypto: 0.1.3
+
+  '@upstash/workflow@1.6.0(zod@4.6.7)':
+    dependencies:
+      '@upstash/qstash': 2.13.0
+      zod: 4.6.7
+
   '@vercel/cli-config@0.3.1':
     dependencies:
       xdg-app-paths: 5.5.1
@@ -9305,6 +9359,8 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
+  neverthrow@7.2.0: {}
+
   next@16.5.1(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.1
@@ -10313,6 +10369,8 @@ snapshots:
   typescript@5.9.3: {}
 
   uint8array-extras@1.6.0: {}
+
+  uncrypto@0.1.3: {}
 
   undici-types@6.21.0: {}
 

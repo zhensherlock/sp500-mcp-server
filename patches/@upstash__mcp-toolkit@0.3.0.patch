@@ -1,0 +1,14 @@
+diff --git a/dist/events/index.js b/dist/events/index.js
+index a79baf3fe06685064517da7301ed14382a7c0c15..be4aae2b09a37c397aa8ef95c67ea799aa8df9b1 100644
+--- a/dist/events/index.js
++++ b/dist/events/index.js
+@@ -407,8 +407,7 @@ function buildRuntime(options) {
+     const low = server.server;
+     low.registerCapabilities({ events: {} });
+     low.setRequestHandler("events/list", { params: listParams }, async () => ({
+-      events: [...definitions.values()].map((d) => d.descriptor),
+-      nextCursor: null
++      events: [...definitions.values()].map((d) => d.descriptor)
+     }));
+     low.setRequestHandler(
+       "events/subscribe",

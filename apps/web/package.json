@@ -15,6 +15,7 @@
     "@ai-sdk/mcp": "^2.0.112",
     "@ai-sdk/openai": "^4.0.132",
     "@ai-sdk/react": "^4.0.198",
+    "@upstash/mcp-toolkit": "0.3.0",
     "@vercel/oidc": "^3.8.10",
     "@workspace/ui": "workspace:*",
     "ai": "^7.1.3",

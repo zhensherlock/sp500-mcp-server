@@ -1,3 +1,6 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+patchedDependencies:
+  '@upstash/mcp-toolkit@0.3.0': patches/@upstash__mcp-toolkit@0.3.0.patch
