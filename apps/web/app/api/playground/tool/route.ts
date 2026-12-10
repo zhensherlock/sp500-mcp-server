@@ -27,9 +27,13 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const parsed = requestSchema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success) return Response.json({ error: 'Invalid tool request.' }, { status: 400 })
+  if (!parsed.success) {
+    return Response.json({ error: 'Invalid tool request.' }, { status: 400 })
+  }
   const input = toolSchemas[parsed.data.name].safeParse(parsed.data.arguments)
-  if (!input.success) return Response.json({ error: 'Invalid tool arguments.' }, { status: 400 })
+  if (!input.success) {
+    return Response.json({ error: 'Invalid tool arguments.' }, { status: 400 })
+  }
   try {
     return Response.json(await callMcpTool(parsed.data.name, input.data, parsed.data.continuation, request.signal), {
       headers: { 'Cache-Control': 'no-store' },

@@ -4,7 +4,9 @@ import { inputRequiredSchema, mcpToolResultSchema, type CompanyToolName, type Mc
 
 export function getMcpUrl() {
   const configured = process.env.SP500_MCP_URL
-  if (configured) return new URL(configured).toString()
+  if (configured) {
+    return new URL(configured).toString()
+  }
   const origin =
     process.env.NEXT_PUBLIC_APP_URL ??
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
@@ -41,7 +43,9 @@ export function parseRpcResponse(text: string, contentType: string) {
     (message): message is Record<string, unknown> =>
       message !== null && typeof message === 'object' && ('result' in message || 'error' in message),
   )
-  if (!response) throw new Error('The MCP server did not return a result.')
+  if (!response) {
+    throw new Error('The MCP server did not return a result.')
+  }
   if (response.error) {
     const error = response.error as Record<string, unknown>
     throw new Error(typeof error.message === 'string' ? error.message : 'The MCP request failed.')
@@ -85,7 +89,9 @@ export async function callMcpTool(
     cache: 'no-store',
     redirect: 'error',
   })
-  if (!response.ok) throw new Error(`The MCP server returned HTTP ${response.status}.`)
+  if (!response.ok) {
+    throw new Error(`The MCP server returned HTTP ${response.status}.`)
+  }
   const result = parseRpcResponse(await response.text(), response.headers.get('content-type') ?? '')
   const pending = inputRequiredSchema.safeParse(result)
   return pending.success

@@ -11,7 +11,9 @@ export function sessionUnavailable(view: SessionView, ...errors: unknown[]) {
   return (
     session(view).status === 'ended' ||
     errors.some(error => {
-      if (!error || typeof error !== 'object' || !('code' in error)) return false
+      if (!error || typeof error !== 'object' || !('code' in error)) {
+        return false
+      }
       return typeof error.code === 'string' && unavailableCodes.has(error.code)
     })
   )

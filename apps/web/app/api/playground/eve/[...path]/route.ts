@@ -27,10 +27,13 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     sessionId &&
     path.length <= 4 &&
     (!action || ['stream', 'cancel', 'end', 'clear', 'compact'].includes(action))
-  if (!create && !session) return Response.json({ error: 'Unknown endpoint.' }, { status: 404 })
+  if (!create && !session) {
+    return Response.json({ error: 'Unknown endpoint.' }, { status: 404 })
+  }
   try {
-    if (sessionId && !ownsSession(request, sessionId))
+    if (sessionId && !ownsSession(request, sessionId)) {
       return Response.json({ error: 'This session belongs to another visitor.' }, { status: 403 })
+    }
   } catch {
     return Response.json({ error: 'Invalid session.' }, { status: 400 })
   }
@@ -42,7 +45,9 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     cookie: request.headers.get('cookie')!,
     'x-sp500-proxy': proxyProof(visitorId, target.pathname),
   })
-  if (request.headers.has('content-type')) headers.set('content-type', request.headers.get('content-type')!)
+  if (request.headers.has('content-type')) {
+    headers.set('content-type', request.headers.get('content-type')!)
+  }
   try {
     for (const [name, value] of Object.entries(await deploymentProtectionHeaders(target))) headers.set(name, value)
     const upstream = await fetch(target, {
@@ -55,12 +60,16 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     })
     const responseHeaders = new Headers({ 'Cache-Control': 'private, no-store' })
     upstream.headers.forEach((value, key) => {
-      if (key === 'content-type' || key === 'retry-after' || key.startsWith('x-eve-')) responseHeaders.set(key, value)
+      if (key === 'content-type' || key === 'retry-after' || key.startsWith('x-eve-')) {
+        responseHeaders.set(key, value)
+      }
     })
     if (create && upstream.ok) {
       const body = await upstream.json()
       const response = NextResponse.json(body, { status: upstream.status, headers: responseHeaders })
-      if (typeof body.sessionId !== 'string') throw new Error('Missing session ID.')
+      if (typeof body.sessionId !== 'string') {
+        throw new Error('Missing session ID.')
+      }
       response.cookies.set(sessionCookieName(body.sessionId), sessionProof(visitorId, body.sessionId), {
         ...visitorCookieOptions,
         path: '/api/playground/eve',
@@ -69,7 +78,9 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
   } catch (error) {
-    if (request.signal.aborted) return new Response(null, { status: 499 })
+    if (request.signal.aborted) {
+      return new Response(null, { status: 499 })
+    }
     console.error('Playground Eve proxy failed:', error)
     return Response.json({ error: 'The agent connection failed. Please reconnect.' }, { status: 502 })
   }

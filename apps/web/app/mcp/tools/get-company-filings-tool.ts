@@ -39,7 +39,9 @@ export function registerGetCompanyFilingsTool(mcpServer: McpServer) {
         mcpServer,
         ctx,
       })
-      if (typeof symbol !== 'string') return symbol
+      if (typeof symbol !== 'string') {
+        return symbol
+      }
 
       let filingsQuery = supabase
         .from('company_filings')

@@ -25,7 +25,9 @@ export function CompanyChoice({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string>()
   const choose = async (id: string) => {
-    if (!id || submitting || disabled) return
+    if (!id || submitting || disabled) {
+      return
+    }
     setValue(id)
     setSubmitting(true)
     setError(undefined)

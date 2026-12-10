@@ -63,7 +63,9 @@ export function ToolSidebar({
           <ToggleGroup
             aria-label="Preview theme"
             onValueChange={value => {
-              if (value === 'light' || value === 'dark') onThemeChange(value)
+              if (value === 'light' || value === 'dark') {
+                onThemeChange(value)
+              }
             }}
             size="sm"
             type="single"
@@ -82,7 +84,9 @@ export function ToolSidebar({
         itemToStringValue={tool => tool.id}
         value={selectedTool}
         onValueChange={value => {
-          if (value) onSelectedToolIdChange(value.id)
+          if (value) {
+            onSelectedToolIdChange(value.id)
+          }
         }}
       >
         <ComboboxInput placeholder="Select a tool" />

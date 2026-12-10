@@ -20,13 +20,17 @@ function lastActivity(item: SavedSession) {
 
 export function saveConversation(items: SavedSession[], incoming: SavedSession): SavedSession[] {
   const index = items.findIndex(item => item.id === incoming.id)
-  if (index < 0) return [incoming, ...items].slice(0, 12)
+  if (index < 0) {
+    return [incoming, ...items].slice(0, 12)
+  }
   const previous = items[index]
   const before = lastActivity(previous)?.meta.position
   const after = lastActivity(incoming)?.meta.position
   const changed = before?.line !== after?.line || before?.index !== after?.index
   const updated = changed ? incoming.updated : previous.updated
   const next = { ...incoming, updated }
-  if (changed) return [next, ...items.filter(item => item.id !== incoming.id)].slice(0, 12)
+  if (changed) {
+    return [next, ...items.filter(item => item.id !== incoming.id)].slice(0, 12)
+  }
   return items.map((item, position) => (position === index ? next : item))
 }

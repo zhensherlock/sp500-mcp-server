@@ -9,12 +9,17 @@ export async function deploymentProtectionHeaders(target: string | URL): Promise
     process.env.VERCEL_BRANCH_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
   ]
-  if (!deploymentHosts.some(host => host && url.origin === `https://${host}`)) return {}
+  if (!deploymentHosts.some(host => host && url.origin === `https://${host}`)) {
+    return {}
+  }
 
-  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET)
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) {
     return { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
+  }
 
-  if (process.env.VERCEL !== '1' && !process.env.VERCEL_OIDC_TOKEN) return {}
+  if (process.env.VERCEL !== '1' && !process.env.VERCEL_OIDC_TOKEN) {
+    return {}
+  }
 
   return { 'x-vercel-trusted-oidc-idp-token': await getVercelOidcToken() }
 }

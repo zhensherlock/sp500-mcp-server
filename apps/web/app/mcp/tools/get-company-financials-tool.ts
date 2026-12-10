@@ -416,7 +416,9 @@ export function registerGetCompanyFinancialsTool(mcpServer: McpServer) {
         mcpServer,
         ctx,
       })
-      if (typeof symbol !== 'string') return symbol
+      if (typeof symbol !== 'string') {
+        return symbol
+      }
 
       const { rows: rawRows } = await queryFinancialRows({
         endDate: end_date,

@@ -11,7 +11,9 @@ export function AgentProgress({
   running: boolean
   completed: boolean
 }) {
-  if (!messages.length) return null
+  if (!messages.length) {
+    return null
+  }
 
   return (
     <ol aria-label="Agent progress" className="space-y-2">

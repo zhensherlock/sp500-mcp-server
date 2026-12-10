@@ -60,7 +60,9 @@ export function buildToolArguments(tool: DebugTool, values: Record<string, strin
 }
 
 function getDefaultValueForParam(param: ToolParam) {
-  if (param.defaultValue !== undefined) return param.defaultValue
+  if (param.defaultValue !== undefined) {
+    return param.defaultValue
+  }
   return ''
 }
 

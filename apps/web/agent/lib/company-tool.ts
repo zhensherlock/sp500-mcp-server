@@ -27,7 +27,9 @@ export async function runCompanyTool(
   let response = await requestTool(name, input)
   let elapsedMs = response.elapsedMs
   for (let attempt = 0; response.status === 'input_required'; attempt++) {
-    if (attempt >= 5) throw new Error('The MCP server requested too many company selections. Please refine your query.')
+    if (attempt >= 5) {
+      throw new Error('The MCP server requested too many company selections. Please refine your query.')
+    }
     const { pending } = response
     const inputResponses: Record<string, McpInputResponse> = {}
     for (const [key, request] of Object.entries(pending.inputRequests)) {
@@ -37,10 +39,13 @@ export async function runCompanyTool(
         options: choice.options.map((label, index) => ({ id: String(index), label })),
         allowFreeform: false,
       })
-      if (answer.status !== 'answered' || answer.optionId === undefined)
+      if (answer.status !== 'answered' || answer.optionId === undefined) {
         throw new Error('Company selection was cancelled.')
+      }
       const selected = choice.options[Number(answer.optionId)]
-      if (!selected) throw new Error('Invalid company selection.')
+      if (!selected) {
+        throw new Error('Invalid company selection.')
+      }
       inputResponses[key] = { action: 'accept', content: { [choice.field]: selected } }
     }
     response = await requestTool(name, input, { requestState: pending.requestState, inputResponses })

@@ -47,14 +47,19 @@ async function requestAgent(
     })
     return { state, parts, artifacts, continuation }
   } catch (error) {
-    if (ctx.abortSignal.aborted) throw error
-    if (request.continuation && isA2ATaskMissing(error))
+    if (ctx.abortSignal.aborted) {
+      throw error
+    }
+    if (request.continuation && isA2ATaskMissing(error)) {
       return { error: `The original ${name} task is no longer available.` }
+    }
     return {
       error: timeout.aborted ? `${name} did not respond in time.` : `${name} could not complete this request.`,
     }
   } finally {
-    if (!ctx.abortSignal.aborted) await resumeHook<ProgressEvent>(progressToken, { done: true })
+    if (!ctx.abortSignal.aborted) {
+      await resumeHook<ProgressEvent>(progressToken, { done: true })
+    }
   }
 }
 
@@ -79,7 +84,9 @@ export async function* runA2ATool(
       const events = hook[Symbol.asyncIterator]()
       while (true) {
         const next = await Promise.race([events.next(), failed])
-        if (next.done || 'done' in next.value) break
+        if (next.done || 'done' in next.value) {
+          break
+        }
         progress = [...progress, next.value.progress]
         yield { kind: 'progress', progress }
       }
@@ -88,12 +95,15 @@ export async function* runA2ATool(
       hook.dispose()
     }
 
-    if ('error' in result) return { kind: 'error', progress, error: result.error }
+    if ('error' in result) {
+      return { kind: 'error', progress, error: result.error }
+    }
     const message = result.parts?.flatMap(part => ('text' in part ? [part.text] : [])).join('\n')
     continuation = result.continuation
     if (!continuation) {
-      if (result.state !== 'TASK_STATE_COMPLETED' && result.state !== 'MESSAGE')
+      if (result.state !== 'TASK_STATE_COMPLETED' && result.state !== 'MESSAGE') {
         return { kind: 'error', progress, error: message || `${name} did not complete the task.` }
+      }
       return {
         kind: 'result',
         progress,
@@ -103,13 +113,19 @@ export async function* runA2ATool(
         artifacts: result.artifacts ?? [],
       }
     }
-    if (round + 1 === maxRequests) break
+    if (round + 1 === maxRequests) {
+      break
+    }
 
     const question = message?.trim() ? message : 'Please provide more information.'
     const answer = await ctx.ask({ prompt: question, allowFreeform: true })
     const reply = answer.status === 'answered' ? answer.text?.trim() : undefined
-    if (!reply) return { kind: 'error', progress, error: `The question from ${name} was not answered.` }
-    if (reply.length > MAX_A2A_INPUT_LENGTH) return { kind: 'error', progress, error: 'Please use a shorter reply.' }
+    if (!reply) {
+      return { kind: 'error', progress, error: `The question from ${name} was not answered.` }
+    }
+    if (reply.length > MAX_A2A_INPUT_LENGTH) {
+      return { kind: 'error', progress, error: 'Please use a shorter reply.' }
+    }
     clarifications.push({ question, userReply: reply })
     text = reply
   }
@@ -118,8 +134,12 @@ export async function* runA2ATool(
 }
 
 export function toModelOutput(output: A2AToolOutput): ToolModelOutput {
-  if (output.kind === 'error') return { type: 'text', value: output.error }
-  if (output.kind === 'progress') return { type: 'text', value: 'The agent did not return a result.' }
+  if (output.kind === 'error') {
+    return { type: 'text', value: output.error }
+  }
+  if (output.kind === 'progress') {
+    return { type: 'text', value: 'The agent did not return a result.' }
+  }
   const { state, clarifications, parts, artifacts } = output
   return { type: 'json', value: { state, ...(clarifications?.length ? { clarifications } : {}), parts, artifacts } }
 }

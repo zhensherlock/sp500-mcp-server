@@ -49,7 +49,9 @@ export function CompanyPriceDataView({ result: initialResult, requestPrices }: C
             aria-label="Price date range"
             disabled={!requestPrices || isLoading}
             onValueChange={value => {
-              if (value === 'month' || value === 'year') void selectRange(value)
+              if (value === 'month' || value === 'year') {
+                void selectRange(value)
+              }
             }}
             type="single"
             value={pendingRange ?? selectedRange ?? ''}

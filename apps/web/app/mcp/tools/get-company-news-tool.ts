@@ -32,7 +32,9 @@ export function registerGetCompanyNewsTool(mcpServer: McpServer) {
         mcpServer,
         ctx,
       })
-      if (typeof symbol !== 'string') return symbol
+      if (typeof symbol !== 'string') {
+        return symbol
+      }
 
       let newsQuery = supabase
         .from('company_news_sentiment')

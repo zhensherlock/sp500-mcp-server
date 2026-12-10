@@ -88,7 +88,9 @@ export function Playground() {
     fetch('/api/playground/session', { method: 'POST' })
       .then(async response => {
         const data = await response.json()
-        if (!response.ok) throw new Error(data.error ?? 'Could not start the playground.')
+        if (!response.ok) {
+          throw new Error(data.error ?? 'Could not start the playground.')
+        }
         setConfig(data)
       })
       .catch(error => setError(error.message))
@@ -117,7 +119,9 @@ export function Playground() {
     const next = saveConversation(savedRef.current, item)
     savedRef.current = next
     setSaved(next)
-    if (activate) setActiveId(item.id)
+    if (activate) {
+      setActiveId(item.id)
+    }
     try {
       localStorage.setItem(STORAGE, JSON.stringify(next))
     } catch {
@@ -133,7 +137,9 @@ export function Playground() {
           activeId={activeId}
           onNew={startNew}
           onSelect={item => {
-            if (activeId === item.id) return
+            if (activeId === item.id) {
+              return
+            }
             setDraft('')
             setSelected(item)
             setKey(item.id)
@@ -277,9 +283,13 @@ function ResearchSession({
     let mounted = true
     const save = () => {
       const { session, events, title } = snapshot.current
-      if (!session || !events.length) return
+      if (!session || !events.length) {
+        return
+      }
       const position = sessionPosition({ session, events, title })
-      if (position === savedPosition) return
+      if (position === savedPosition) {
+        return
+      }
       savedPosition = position
       persist({ id: session.sessionId, title, session, events, updated: Date.now() }, !initial && mounted)
     }
@@ -295,7 +305,9 @@ function ResearchSession({
 
   const send = useCallback(
     (text: string) => {
-      if (!text.trim() || !config.configured || restoring || busy || unavailable) return
+      if (!text.trim() || !config.configured || restoring || busy || unavailable) {
+        return
+      }
       setAutoScrollPaused(false)
       setCommandError(undefined)
       agent
@@ -331,7 +343,9 @@ function ResearchSession({
               onKeyDown={event => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault()
-                  if (!busy) send(input)
+                  if (!busy) {
+                    send(input)
+                  }
                 }
               }}
             />
@@ -564,7 +578,9 @@ function ResearchTextReply({
       onSubmit={async event => {
         event.preventDefault()
         const reply = text.trim()
-        if (disabled || submitting || !reply) return
+        if (disabled || submitting || !reply) {
+          return
+        }
         setSubmitting(true)
         setError(false)
         try {
@@ -627,27 +643,30 @@ function Message({
   onToolExpand: () => void
   pending?: ReactNode
 }) {
-  if (message.role === 'user')
+  if (message.role === 'user') {
     return (
       <UserMessage>
         {message.parts.map((part, index) => (part.type === 'text' ? <span key={index}>{part.text}</span> : null))}
       </UserMessage>
     )
+  }
   return (
     <ConversationMessage>
       <MessageContent>
         <article aria-label="Assistant response" className="flex min-w-0 flex-col gap-3 leading-7">
           {message.parts.map((part, index) => {
-            if (part.type === 'text')
+            if (part.type === 'text') {
               return (
                 <Streamdown key={part.id ?? index} isAnimating={part.state === 'streaming'}>
                   {part.text}
                 </Streamdown>
               )
-            if (part.type === 'reasoning')
+            }
+            if (part.type === 'reasoning') {
               return <Reasoning key={part.id ?? index} text={part.text} running={part.state === 'streaming'} />
+            }
             if (part.type === 'tool') {
-              if (part.state === 'completed' && isMcpAppToolOutput(part.output))
+              if (part.state === 'completed' && isMcpAppToolOutput(part.output)) {
                 return (
                   <McpAppCard
                     key={part.callId}
@@ -659,6 +678,7 @@ function Message({
                     onExpand={onToolExpand}
                   />
                 )
+              }
               const subagent = Object.entries(a2aAgents).find(([name]) => name === part.name)?.[1]
               const agentOutput = subagent && part.output && typeof part.output === 'object' ? part.output : undefined
               const progress =
@@ -734,7 +754,7 @@ function Message({
                 <Fragment key={part.callId}>
                   {card}
                   {questions.map(question => {
-                    if (question.status === 'open')
+                    if (question.status === 'open') {
                       return (
                         <ResearchTextReply
                           key={question.interactionId}
@@ -743,7 +763,8 @@ function Message({
                           onReply={text => onReply(question.interactionId, text)}
                         />
                       )
-                    if (question.outcome === 'accepted' && question.answer?.text)
+                    }
+                    if (question.outcome === 'accepted' && question.answer?.text) {
                       return (
                         <UserMessage key={question.interactionId}>
                           <blockquote
@@ -755,6 +776,7 @@ function Message({
                           <p>{question.answer.text}</p>
                         </UserMessage>
                       )
+                    }
                     return null
                   })}
                 </Fragment>

@@ -51,9 +51,13 @@ export function ToolCard({
         <TraceCollapsible
           open={expanded}
           onOpenChange={open => {
-            if (open) onExpand?.()
+            if (open) {
+              onExpand?.()
+            }
             setExpanded(open)
-            if (open) setHasExpanded(true)
+            if (open) {
+              setHasExpanded(true)
+            }
           }}
         >
           <TraceCollapsibleTrigger aria-label={`${expanded ? 'Collapse' : 'Expand'} ${title}`}>

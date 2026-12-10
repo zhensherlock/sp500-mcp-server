@@ -4,7 +4,9 @@ import { isPlaygroundProxyRequest, visitorFromRequest } from '@/lib/playground/a
 export default eveChannel({
   auth: request => {
     const principalId = visitorFromRequest(request)
-    if (!principalId || !isPlaygroundProxyRequest(request, principalId)) return null
+    if (!principalId || !isPlaygroundProxyRequest(request, principalId)) {
+      return null
+    }
     return principalId
       ? { principalId, principalType: 'user', authenticator: 'playground-cookie', attributes: {} }
       : null

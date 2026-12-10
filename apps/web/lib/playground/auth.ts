@@ -5,8 +5,12 @@ const MAX_AGE = 60 * 60 * 24 * 7
 
 function secret() {
   const value = process.env.PLAYGROUND_SESSION_SECRET ?? process.env.OPENAI_API_KEY
-  if (value) return value
-  if (process.env.NODE_ENV !== 'production') return 'sp500-playground-local-development'
+  if (value) {
+    return value
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    return 'sp500-playground-local-development'
+  }
   throw new Error('Configure OPENAI_API_KEY or PLAYGROUND_SESSION_SECRET on the server.')
 }
 
@@ -20,7 +24,9 @@ export function createVisitorToken(id = crypto.randomUUID()) {
 }
 
 export function sessionCookieName(sessionId: string) {
-  if (!/^[a-zA-Z0-9_-]{1,160}$/.test(sessionId)) throw new Error('Invalid session ID.')
+  if (!/^[a-zA-Z0-9_-]{1,160}$/.test(sessionId)) {
+    throw new Error('Invalid session ID.')
+  }
   return `sp500-eve-${sessionId}`
 }
 
@@ -30,7 +36,9 @@ export function sessionProof(visitorId: string, sessionId: string) {
 
 export function ownsSession(request: Request, sessionId: string) {
   const visitorId = visitorFromRequest(request)
-  if (!visitorId) return false
+  if (!visitorId) {
+    return false
+  }
   const prefix = `${sessionCookieName(sessionId)}=`
   const actual = request.headers
     .get('cookie')
@@ -56,13 +64,19 @@ export function visitorFromRequest(request: Request): string | null {
     .map(value => value.trim())
     .find(value => value.startsWith(`${PLAYGROUND_COOKIE}=`))
     ?.slice(PLAYGROUND_COOKIE.length + 1)
-  if (!token) return null
+  if (!token) {
+    return null
+  }
   try {
     const [payload, signature] = token.split('.')
-    if (!payload || !signature) return null
+    if (!payload || !signature) {
+      return null
+    }
     const expected = Buffer.from(sign(payload))
     const actual = Buffer.from(signature)
-    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      return null
+    }
     const value = JSON.parse(Buffer.from(payload, 'base64url').toString())
     return typeof value.id === 'string' && value.expires > Date.now() ? value.id : null
   } catch {
@@ -71,21 +85,31 @@ export function visitorFromRequest(request: Request): string | null {
 }
 
 export function requirePlaygroundRequest(request: Request) {
-  if (!isSameOriginRequest(request)) throw new Error('Cross-origin requests are not allowed.')
-  if (!visitorFromRequest(request)) throw new Error('Start a playground session first.')
+  if (!isSameOriginRequest(request)) {
+    throw new Error('Cross-origin requests are not allowed.')
+  }
+  if (!visitorFromRequest(request)) {
+    throw new Error('Start a playground session first.')
+  }
 }
 
 export function isSameOriginRequest(request: Request) {
   const origin = request.headers.get('origin')
-  if (!origin) return true
+  if (!origin) {
+    return true
+  }
   const url = new URL(request.url)
-  if (origin === url.origin) return true
+  if (origin === url.origin) {
+    return true
+  }
   // Next's rewrite reaches Eve on a loopback sidecar. Its forwarded host is
   // the browser-facing domain; hosted deployments use Vercel's trusted proxy.
   if (['127.0.0.1', 'localhost'].includes(url.hostname) || process.env.VERCEL) {
     const host = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
     const protocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ?? url.protocol.slice(0, -1)
-    if (host && ['http', 'https'].includes(protocol)) return origin === `${protocol}://${host}`
+    if (host && ['http', 'https'].includes(protocol)) {
+      return origin === `${protocol}://${host}`
+    }
   }
   return false
 }

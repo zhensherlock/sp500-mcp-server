@@ -26,7 +26,9 @@ export function useNewsAnalysis(result: CompanyNewsResult, sendAnalysis?: SendNe
   }, [])
 
   function selectArticle(url: string, selected: boolean) {
-    if (pendingSourceRef.current === result) return
+    if (pendingSourceRef.current === result) {
+      return
+    }
 
     setState(previous => {
       const urls = previous?.source === result ? previous.selectedUrls : []
@@ -40,10 +42,14 @@ export function useNewsAnalysis(result: CompanyNewsResult, sendAnalysis?: SendNe
   }
 
   async function analyzeSelected() {
-    if (!sendAnalysis || pendingSourceRef.current === result || status === 'sent') return
+    if (!sendAnalysis || pendingSourceRef.current === result || status === 'sent') {
+      return
+    }
 
     const selectedNews = result.news.filter(item => selectedUrls.includes(item.url))
-    if (!selectedNews.length) return
+    if (!selectedNews.length) {
+      return
+    }
 
     const requestId = ++requestIdRef.current
     pendingSourceRef.current = result
@@ -51,12 +57,18 @@ export function useNewsAnalysis(result: CompanyNewsResult, sendAnalysis?: SendNe
 
     try {
       const response = await sendAnalysis(buildNewsAnalysisMessage(result.symbol, selectedNews))
-      if (response.isError) throw new Error('The host rejected the analysis request. Please try again.')
+      if (response.isError) {
+        throw new Error('The host rejected the analysis request. Please try again.')
+      }
 
-      if (requestId !== requestIdRef.current) return
+      if (requestId !== requestIdRef.current) {
+        return
+      }
       setState(previous => (previous?.source === result ? { ...previous, status: 'sent', error: null } : previous))
     } catch (error) {
-      if (requestId !== requestIdRef.current) return
+      if (requestId !== requestIdRef.current) {
+        return
+      }
       setState(previous =>
         previous?.source === result
           ? {
@@ -67,7 +79,9 @@ export function useNewsAnalysis(result: CompanyNewsResult, sendAnalysis?: SendNe
           : previous,
       )
     } finally {
-      if (requestId === requestIdRef.current) pendingSourceRef.current = null
+      if (requestId === requestIdRef.current) {
+        pendingSourceRef.current = null
+      }
     }
   }
 

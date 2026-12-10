@@ -20,7 +20,9 @@ const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFracti
 
 function useContextValue() {
   const value = useContext(ContextContext)
-  if (!value) throw new Error('Context components must be used within Context')
+  if (!value) {
+    throw new Error('Context components must be used within Context')
+  }
   return value
 }
 
@@ -128,7 +130,9 @@ export function ContextContentFooter({ className, ...props }: ComponentProps<'di
 }
 
 function UsageRow({ label, tokens }: { label: string; tokens?: number }) {
-  if (tokens === undefined) return null
+  if (tokens === undefined) {
+    return null
+  }
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
       <span className="text-muted-foreground">{label}</span>

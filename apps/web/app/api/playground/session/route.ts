@@ -9,8 +9,9 @@ import {
 } from '@/lib/playground/auth'
 
 export async function POST(request: Request) {
-  if (!isSameOriginRequest(request))
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 })
+  }
   const model = process.env.OPENAI_MODEL ?? 'gpt-6-luna'
   const response = NextResponse.json({
     configured: Boolean(process.env.OPENAI_API_KEY),

@@ -27,17 +27,23 @@ export function useDebuggerApp() {
       try {
         const loadedTools = await loadMcpTools()
 
-        if (!isMounted) return
+        if (!isMounted) {
+          return
+        }
 
         setTools(loadedTools)
         setSelectedToolId(loadedTools[0]?.id ?? '')
         setToolInputValuesById(createDefaultInputValuesById(loadedTools))
       } catch (error) {
-        if (!isMounted) return
+        if (!isMounted) {
+          return
+        }
 
         setToolLoadError(error instanceof Error ? error.message : 'Failed to load MCP tools.')
       } finally {
-        if (isMounted) setIsLoadingTools(false)
+        if (isMounted) {
+          setIsLoadingTools(false)
+        }
       }
     }
 
@@ -60,7 +66,9 @@ export function useDebuggerApp() {
   const activeResultText = activeResultTool ? (toolResultTextById[activeResultTool.id] ?? '') : ''
 
   async function executeTool() {
-    if (!selectedTool) return
+    if (!selectedTool) {
+      return
+    }
 
     setIsExecuting(true)
     setExecutionError(null)

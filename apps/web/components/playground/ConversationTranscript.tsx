@@ -27,10 +27,14 @@ export function FollowLatestMessage({ messageId }: { messageId?: string }) {
   const previousMessageId = useRef(messageId)
 
   useLayoutEffect(() => {
-    if (previousMessageId.current === messageId) return
+    if (previousMessageId.current === messageId) {
+      return
+    }
     previousMessageId.current = messageId
     // Start following new input without the spacer used by scrollAnchor.
-    if (messageId) scrollToEnd({ behavior: 'auto' })
+    if (messageId) {
+      scrollToEnd({ behavior: 'auto' })
+    }
   }, [messageId, scrollToEnd])
 
   return null
@@ -50,7 +54,9 @@ export function ResumeAutoScroll({
   const [hasMore, setHasMore] = useState(false)
   useLayoutEffect(() => {
     const area = viewport.current
-    if (!area || !content.current) return
+    if (!area || !content.current) {
+      return
+    }
     const measure = () => setHasMore(area.scrollHeight - area.clientHeight - area.scrollTop > 8)
     const observer = new ResizeObserver(measure)
     observer.observe(area)

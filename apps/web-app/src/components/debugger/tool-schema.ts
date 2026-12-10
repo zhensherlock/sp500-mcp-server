@@ -3,7 +3,9 @@ import type { Tool } from '@modelcontextprotocol/client'
 import type { DebugTool, JsonSchemaProperty, ToolParam } from './types'
 
 function schemaTypeIncludes(property: JsonSchemaProperty, type: string) {
-  if (Array.isArray(property.type)) return property.type.includes(type)
+  if (Array.isArray(property.type)) {
+    return property.type.includes(type)
+  }
   return property.type === type
 }
 
@@ -32,7 +34,9 @@ function getToolEntryPath(tool: Tool) {
   const uiMeta = tool._meta?.ui
   const resourceUri = uiMeta && typeof uiMeta === 'object' && 'resourceUri' in uiMeta ? uiMeta.resourceUri : undefined
 
-  if (typeof resourceUri !== 'string') return ''
+  if (typeof resourceUri !== 'string') {
+    return ''
+  }
 
   const fileName = resourceUri.split('/').pop()
 

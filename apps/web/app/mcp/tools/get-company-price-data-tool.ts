@@ -128,7 +128,9 @@ export function registerGetCompanyPriceDataTool(mcpServer: McpServer) {
         mcpServer,
         query,
       })
-      if (typeof symbol !== 'string') return symbol
+      if (typeof symbol !== 'string') {
+        return symbol
+      }
 
       let priceDataQuery = supabase
         .from(PRICE_DATA_TABLE)

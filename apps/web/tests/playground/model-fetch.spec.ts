@@ -24,7 +24,9 @@ describe('model-only proxy', () => {
     })
     await new Promise<void>(resolve => proxy.listen(0, '127.0.0.1', resolve))
     const address = proxy.address()
-    if (!address || typeof address === 'string') throw new Error('Missing test proxy address.')
+    if (!address || typeof address === 'string') {
+      throw new Error('Missing test proxy address.')
+    }
     const originalDispatcher = getGlobalDispatcher()
     try {
       const modelFetch = createModelFetch(`http://127.0.0.1:${address.port}`)!

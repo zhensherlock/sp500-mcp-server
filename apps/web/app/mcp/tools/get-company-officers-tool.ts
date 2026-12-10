@@ -30,7 +30,9 @@ export function registerGetCompanyOfficersTool(mcpServer: McpServer) {
         mcpServer,
         ctx,
       })
-      if (typeof symbol !== 'string') return symbol
+      if (typeof symbol !== 'string') {
+        return symbol
+      }
 
       const { data } = await supabase
         .from('company_officers')

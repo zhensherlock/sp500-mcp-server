@@ -177,7 +177,9 @@ export default function SoftAurora({
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!containerRef.current) return
+    if (!containerRef.current) {
+      return
+    }
     const container = containerRef.current
     const renderer = new Renderer({ alpha: true, premultipliedAlpha: false })
     const gl = renderer.gl

@@ -18,7 +18,9 @@ export type A2AReply = A2ALiveReply & {
 export type A2AStreamUpdate = { progress: string } | { artifact: A2AArtifact }
 
 export function applyA2AUpdate({ progress, artifacts }: A2ALiveReply, update: A2AStreamUpdate): A2ALiveReply {
-  if ('progress' in update) return { progress: [...progress, update.progress], artifacts }
+  if ('progress' in update) {
+    return { progress: [...progress, update.progress], artifacts }
+  }
 
   const { artifact } = update
   return {

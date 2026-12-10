@@ -117,7 +117,9 @@ export type McpAppToolOutput = {
 }
 
 export function isMcpAppToolOutput(value: unknown): value is McpAppToolOutput {
-  if (!value || typeof value !== 'object') return false
+  if (!value || typeof value !== 'object') {
+    return false
+  }
   const record = value as Record<string, unknown>
   return (
     record.kind === 'sp500-mcp-app' &&
@@ -128,11 +130,17 @@ export function isMcpAppToolOutput(value: unknown): value is McpAppToolOutput {
 
 export function companyChoice(request: InputRequired['inputRequests'][string]) {
   const properties = request.params.requestedSchema.properties
-  if (!properties || typeof properties !== 'object') throw new Error('The MCP server requested an unsupported form.')
+  if (!properties || typeof properties !== 'object') {
+    throw new Error('The MCP server requested an unsupported form.')
+  }
   for (const [field, value] of Object.entries(properties)) {
-    if (!value || typeof value !== 'object' || !('enum' in value) || !Array.isArray(value.enum)) continue
+    if (!value || typeof value !== 'object' || !('enum' in value) || !Array.isArray(value.enum)) {
+      continue
+    }
     const options = (value.enum as unknown[]).filter((entry): entry is string => typeof entry === 'string')
-    if (options.length) return { field, options }
+    if (options.length) {
+      return { field, options }
+    }
   }
   throw new Error('The MCP server requested an unsupported form.')
 }

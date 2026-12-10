@@ -55,7 +55,9 @@ export function useLoadStagger(
 ) {
   useEffect(() => {
     const root = containerRef.current
-    if (!root) return
+    if (!root) {
+      return
+    }
 
     const query = gsap.utils.selector(root)
     const mm = gsap.matchMedia()
@@ -65,7 +67,9 @@ export function useLoadStagger(
       context => {
         const { isDesktop, reduceMotion } = getConditions(context)
         const targets = query(selector)
-        if (!targets.length) return
+        if (!targets.length) {
+          return
+        }
 
         if (reduceMotion) {
           revealEntranceTargets(targets)
@@ -102,7 +106,9 @@ export function useLoadStagger(
 export function useHeroEntrance(containerRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const root = containerRef.current
-    if (!root) return
+    if (!root) {
+      return
+    }
 
     const query = gsap.utils.selector(root)
     const mm = gsap.matchMedia()
@@ -208,7 +214,9 @@ export function useScrollStagger(
 
   useEffect(() => {
     const root = containerRef.current
-    if (!root) return
+    if (!root) {
+      return
+    }
 
     const query = gsap.utils.selector(root)
     const mm = gsap.matchMedia()
@@ -218,7 +226,9 @@ export function useScrollStagger(
       context => {
         const { isDesktop, reduceMotion } = getConditions(context)
         const items = query(itemSelector)
-        if (!items.length) return
+        if (!items.length) {
+          return
+        }
 
         if (reduceMotion) {
           revealEntranceTargets(items)

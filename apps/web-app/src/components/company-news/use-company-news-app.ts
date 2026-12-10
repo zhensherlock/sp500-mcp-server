@@ -18,7 +18,9 @@ export function useCompanyNewsApp() {
     }
 
     const { isError } = await app.openLink({ url }, { timeout: 15_000 })
-    if (isError) throw new Error('The MCP host could not open the article.')
+    if (isError) {
+      throw new Error('The MCP host could not open the article.')
+    }
   }
 
   async function sendAnalysis(text: string) {

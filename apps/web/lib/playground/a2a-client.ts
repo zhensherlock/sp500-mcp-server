@@ -27,7 +27,9 @@ const cardResolver = new DefaultAgentCardResolver({
 async function connect(origin: string, fetchImpl: typeof fetch) {
   const factory = new ClientFactory({ cardResolver, transports: [new JsonRpcTransportFactory({ fetchImpl })] })
   const client = await factory.createFromUrl(origin)
-  if (client.protocolVersion !== A2A_PROTOCOL_VERSION) throw new Error('The agent must support A2A 1.0 JSON-RPC.')
+  if (client.protocolVersion !== A2A_PROTOCOL_VERSION) {
+    throw new Error('The agent must support A2A 1.0 JSON-RPC.')
+  }
   return client
 }
 
@@ -51,12 +53,14 @@ async function* sendWithWire(origin: string, message: SendMessageRequest, signal
   const client = await connect(origin, async (url, init) => {
     const response = await fetchAgent(url, init)
     if (response.ok) {
-      if (response.headers.get('Content-Type')?.startsWith('text/event-stream')) mirror = response.clone()
-      else
+      if (response.headers.get('Content-Type')?.startsWith('text/event-stream')) {
+        mirror = response.clone()
+      } else {
         rawReply = await response
           .clone()
           .json()
           .catch(() => undefined)
+      }
     }
     return response
   })
@@ -71,17 +75,26 @@ async function* sendWithWire(origin: string, message: SendMessageRequest, signal
       yield { payload, wire }
     }
   } finally {
-    if (rawEvents) void rawEvents.return().catch(() => undefined)
-    else void mirror?.body?.cancel().catch(() => undefined)
+    if (rawEvents) {
+      void rawEvents.return().catch(() => undefined)
+    } else {
+      void mirror?.body?.cancel().catch(() => undefined)
+    }
   }
 }
 
 function contentParts(decoded: Part[], wire?: unknown[]) {
   // Use the original parts when available. The SDK decoder drops a JSON null.
   return (wire ?? decoded.map(Part.toJSON)).flatMap<A2AContentPart>(part => {
-    if (!part || typeof part !== 'object') return []
-    if ('text' in part && typeof part.text === 'string' && part.text) return [{ text: part.text }]
-    if ('data' in part) return [{ data: part.data }]
+    if (!part || typeof part !== 'object') {
+      return []
+    }
+    if ('text' in part && typeof part.text === 'string' && part.text) {
+      return [{ text: part.text }]
+    }
+    if ('data' in part) {
+      return [{ data: part.data }]
+    }
     return []
   })
 }
@@ -123,7 +136,9 @@ export async function streamA2AReply(
   }
 
   for await (const { payload, wire } of sendWithWire(origin, message, signal)) {
-    if (!payload) continue
+    if (!payload) {
+      continue
+    }
     const { value } = payload
     if (payload.$case === 'message') {
       messageParts = contentParts(payload.value.parts, wire?.result?.message?.parts)
@@ -138,7 +153,9 @@ export async function streamA2AReply(
       parts = contentParts(value.status?.message?.parts ?? [], wireStatus?.message?.parts)
       if (activeStates.includes(state)) {
         const progress = parts.flatMap(part => ('text' in part ? [part.text] : [])).join('\n')
-        if (progress && progress !== live.progress.at(-1)) await update({ progress })
+        if (progress && progress !== live.progress.at(-1)) {
+          await update({ progress })
+        }
       }
     }
     if (payload.$case === 'task') {
@@ -150,8 +167,12 @@ export async function streamA2AReply(
     }
   }
 
-  if (messageParts) return { ...live, state: 'MESSAGE', parts: messageParts }
-  if (activeStates.includes(state)) throw new Error('The Agent stream ended without a task outcome.')
+  if (messageParts) {
+    return { ...live, state: 'MESSAGE', parts: messageParts }
+  }
+  if (activeStates.includes(state)) {
+    throw new Error('The Agent stream ended without a task outcome.')
+  }
   const waiting = state === TaskState.TASK_STATE_INPUT_REQUIRED
   return {
     ...live,

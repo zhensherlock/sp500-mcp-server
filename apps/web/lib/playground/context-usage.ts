@@ -5,7 +5,9 @@ export function contextUsage(view: SessionView) {
   // Summary/compaction runs belong to a change, not a conversational turn.
   // Session totals count repeated prompts and cannot represent the current context.
   const run = runs(view).findLast(run => run.turnId && run.outcome === 'completed' && run.usage)
-  if (!run?.usage) return undefined
+  if (!run?.usage) {
+    return undefined
+  }
 
   const { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, costUsd } = run.usage
   const usedTokens = inputTokens + outputTokens

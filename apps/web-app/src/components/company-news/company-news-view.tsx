@@ -119,7 +119,9 @@ function NewsCard({ item, openArticle, selection }: NewsCardProps) {
   const [linkFailed, setLinkFailed] = useState(false)
 
   async function handleArticleClick(event: MouseEvent<HTMLAnchorElement>) {
-    if (!openArticle) return
+    if (!openArticle) {
+      return
+    }
 
     event.preventDefault()
     setLinkFailed(false)

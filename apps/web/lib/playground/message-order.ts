@@ -8,9 +8,15 @@ function comparePosition(left: Position, right: Position) {
 }
 
 function partKey(part: EveMessagePart) {
-  if (part.type === 'text' || part.type === 'reasoning') return part.id ? `content:${part.id}` : undefined
-  if (part.type === 'tool') return `call:${part.callId}`
-  if (part.type === 'interaction') return `interaction:${part.interactionId}`
+  if (part.type === 'text' || part.type === 'reasoning') {
+    return part.id ? `content:${part.id}` : undefined
+  }
+  if (part.type === 'tool') {
+    return `call:${part.callId}`
+  }
+  if (part.type === 'interaction') {
+    return `interaction:${part.interactionId}`
+  }
 }
 
 export function messagesInEventOrder(
@@ -37,13 +43,19 @@ export function messagesInEventOrder(
         key = `interaction:${event.data.interactionId}`
         break
     }
-    if (!key) continue
+    if (!key) {
+      continue
+    }
     const previous = firstAppearance.get(key)
-    if (!previous || comparePosition(event.meta.position, previous) < 0) firstAppearance.set(key, event.meta.position)
+    if (!previous || comparePosition(event.meta.position, previous) < 0) {
+      firstAppearance.set(key, event.meta.position)
+    }
   }
 
   return messages.map(message => {
-    if (message.role !== 'assistant') return message
+    if (message.role !== 'assistant') {
+      return message
+    }
     // Eve places completed parts by their completion fact and streaming parts
     // last. Keep the first delta/input position instead, including on replay.
     const placed = message.parts

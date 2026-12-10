@@ -25,7 +25,9 @@ export function useCompanyPriceRange(initialResult: CompanyPriceDataResult, requ
   }, [])
 
   async function selectRange(range: CompanyPriceRange) {
-    if (!requestPrices || currentState?.pendingRange) return
+    if (!requestPrices || currentState?.pendingRange) {
+      return
+    }
 
     const requestId = ++requestIdRef.current
     setState({
@@ -40,7 +42,9 @@ export function useCompanyPriceRange(initialResult: CompanyPriceDataResult, requ
       const toolResult = await requestPrices(getPriceRangeArguments(result.symbol, range))
       const nextResult = parseCompanyPriceDataFromToolResult(toolResult)
 
-      if (requestId !== requestIdRef.current) return
+      if (requestId !== requestIdRef.current) {
+        return
+      }
 
       setState(previous =>
         previous?.sourceResult === initialResult
@@ -48,7 +52,9 @@ export function useCompanyPriceRange(initialResult: CompanyPriceDataResult, requ
           : previous,
       )
     } catch (error) {
-      if (requestId !== requestIdRef.current) return
+      if (requestId !== requestIdRef.current) {
+        return
+      }
 
       setState(previous =>
         previous?.sourceResult === initialResult

@@ -24,7 +24,9 @@ export function ConversationContext({
 }) {
   const [open, setOpen] = useState(false)
   const latest = contextUsage(view)
-  if (!latest) return null
+  if (!latest) {
+    return null
+  }
 
   // A saved conversation may have used a different model from the current config.
   const sameModel = latest.modelId === model || latest.modelId === `openai/${model}`

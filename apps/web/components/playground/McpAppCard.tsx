@@ -20,7 +20,9 @@ import { CompanyChoice } from './CompanyChoice'
 async function fetchJson(url: string, init?: RequestInit) {
   const response = await fetch(url, init)
   const body = await response.json()
-  if (!response.ok) throw new Error(body.error ?? 'The request failed.')
+  if (!response.ok) {
+    throw new Error(body.error ?? 'The request failed.')
+  }
   return body
 }
 
@@ -53,7 +55,9 @@ export function McpAppCard({
     fetchJson(`/api/playground/resource?uri=${encodeURIComponent(output.resourceUri)}`, { signal: controller.signal })
       .then(setResource)
       .catch(error => {
-        if (!controller.signal.aborted) setError(error.message)
+        if (!controller.signal.aborted) {
+          setError(error.message)
+        }
       })
     return () => controller.abort()
   }, [output.resourceUri, retry])
@@ -68,7 +72,9 @@ export function McpAppCard({
           body: JSON.stringify(params),
         })
         for (let attempt = 0; response.status === 'input_required'; attempt++) {
-          if (attempt >= 5) throw new Error('Please refine the company query.')
+          if (attempt >= 5) {
+            throw new Error('Please refine the company query.')
+          }
           const pending: InputRequired = response.pending
           const inputResponses = await new Promise<Record<string, McpInputResponse>>(answer =>
             setSelection({ pending, answer }),
@@ -88,7 +94,9 @@ export function McpAppCard({
       },
       openLink({ url }) {
         const target = new URL(url, window.location.origin)
-        if (!['https:', 'http:'].includes(target.protocol)) throw new Error('Unsupported link.')
+        if (!['https:', 'http:'].includes(target.protocol)) {
+          throw new Error('Unsupported link.')
+        }
         window.open(target.href, '_blank', 'noopener,noreferrer')
         return {}
       },
@@ -99,7 +107,9 @@ export function McpAppCard({
           .map(part => part.text ?? '')
           .join('\n')
           .trim()
-        if (text) onMessage(text)
+        if (text) {
+          onMessage(text)
+        }
         return {}
       },
       updateModelContext(params) {
@@ -110,7 +120,9 @@ export function McpAppCard({
         return { mode: 'inline' }
       },
       onSizeChange({ height }) {
-        if (height) setHeight(Math.max(220, Math.min(1200, height)))
+        if (height) {
+          setHeight(Math.max(220, Math.min(1200, height)))
+        }
       },
       onError(error) {
         setError(error.message)
