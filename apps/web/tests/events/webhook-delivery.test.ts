@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { verifyWebhook, type DeliveryJob } from '@upstash/mcp-toolkit/events'
 import { Client as QStashClient } from '@upstash/qstash'
-import { createMcpHandler, withMcpAuth } from 'mcp-handler'
+import { createMcpHandler } from 'mcp-handler'
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
@@ -55,7 +55,7 @@ it('advertises company_info.changed through both discover and initialize', async
 const deliveryOverrides = [undefined, 'https://override.example.test/api/events']
 
 it.each(deliveryOverrides)(
-  'delivers signed changes through QStash with URL override %s',
+  'delivers signed changes to an anonymous subscriber through QStash with URL override %s',
   async override => {
     if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
       process.loadEnvFile(new URL('../../.env', import.meta.url))
@@ -64,7 +64,7 @@ it.each(deliveryOverrides)(
     const callbackUrl = 'https://subscriber.example.test/events'
     const signingKey = randomBytes(32).toString('hex')
     const callbackSecret = 'whsec_' + randomBytes(32).toString('base64')
-    vi.stubEnv('MCP_EVENTS_TOKEN', 'test')
+    vi.stubEnv('MCP_EVENTS_TOKEN', undefined)
     vi.stubEnv('MCP_EVENTS_SECRET_KEY', randomBytes(32).toString('base64'))
     vi.stubEnv('MCP_EVENTS_DELIVERY_URL', override)
     vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'production.example.test')
@@ -73,11 +73,11 @@ it.each(deliveryOverrides)(
     vi.stubEnv('QSTASH_URL', override ? 'https://qstash.example.test' : undefined)
     vi.stubEnv('QSTASH_TOKEN', 'test')
     vi.resetModules()
-    const { emitCompanyInfoChanged, registerEvents, verifyEventToken } = await import('../../app/mcp/events')
+    const { emitCompanyInfoChanged, registerEvents } = await import('../../app/mcp/events')
     const { POST: deliver } = await import('../../app/api/events/route')
-    const mcpHandler = withMcpAuth(createMcpHandler(registerEvents), verifyEventToken)
+    const mcpHandler = createMcpHandler(registerEvents)
 
-    async function sendMcpRequest(method: string, params: Record<string, unknown>, authenticated = true) {
+    async function sendMcpRequest(method: string, params: Record<string, unknown>) {
       const request = new Request('http://localhost/mcp', {
         method: 'POST',
         headers: {
@@ -101,9 +101,6 @@ it.each(deliveryOverrides)(
           },
         }),
       })
-      if (authenticated) {
-        request.headers.set('authorization', 'Bearer test')
-      }
       return (await mcpHandler(request)).json()
     }
 
@@ -144,7 +141,6 @@ it.each(deliveryOverrides)(
     const subscribe = { ...selection, delivery: { ...delivery, secret: callbackSecret } }
     const data = { symbol: 'AAPL', changes: [{ field: 'city' as const, oldValue: 'Cupertino', newValue: 'San Jose' }] }
     try {
-      expect((await sendMcpRequest('events/subscribe', subscribe, false)).error).toBeDefined()
       expect((await sendMcpRequest('events/subscribe', subscribe)).error).toBeDefined()
       await emitCompanyInfoChanged(data)
       expect(batch).not.toHaveBeenCalled()
