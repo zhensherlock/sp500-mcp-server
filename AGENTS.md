@@ -45,6 +45,7 @@
 
 ## Workflow Notes
 
+- In `.ts` and `.tsx` files, wrap every `if`, `else if`, and `else` branch in braces and put its body on separate lines, even for a single `return`, `throw`, or `continue`.
 - Commit messages are Conventional Commits; Husky runs `commitlint` with allowed types `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|release` and no subject-case rule.
 - Husky `pre-commit` runs `npx lint-staged`; lint-staged only targets `{packages,apps}/**/*.{js,ts,tsx}`.
 - `.opencode/agents/mcp-tool-developer.md` has a fuller MCP tool template, but its paths omit the current `apps/web` workspace prefix.
