@@ -197,6 +197,9 @@ importers:
       '@apps/web-app':
         specifier: workspace:*
         version: link:../web-app
+      '@upstash/qstash':
+        specifier: ^2.13.0
+        version: 2.13.0
 
   apps/web-app:
     dependencies:

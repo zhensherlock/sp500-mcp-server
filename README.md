@@ -75,6 +75,10 @@ The Next.js web app runs on `http://localhost:3000`; the MCP endpoint is `http:/
 
 MCP Inspector listens on `127.0.0.1` with API token authentication disabled for local development. Open `http://127.0.0.1:6274`, connect to the preconfigured MCP endpoint, and open **Tools** to try the six server tools.
 
+### Company information updates
+
+Subscribe to `company_info.changed` to receive a signed webhook when company information changes for a stock symbol. See the [MCP Events guide](apps/web/app/mcp/events/README.md).
+
 ## Commands
 
 ```sh

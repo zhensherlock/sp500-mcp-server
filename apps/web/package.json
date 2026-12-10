@@ -25,6 +25,7 @@
     "undici": "^7.30.5"
   },
   "devDependencies": {
-    "@apps/web-app": "workspace:*"
+    "@apps/web-app": "workspace:*",
+    "@upstash/qstash": "^2.13.0"
   }
 }
