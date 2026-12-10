@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/server'
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server'
+import { companyInfoFields, type CompanyInfo } from '../utils/company-info'
 import { supabase } from '../utils/supabase'
 import { getCompanySymbol } from '@/app/mcp/utils'
 import { registerHtmlAppResource } from './app-resource'
@@ -33,11 +34,9 @@ export function registerGetCompanyInfoTool(mcpServer: McpServer) {
 
       const { data } = await supabase
         .from('company_info')
-        .select(
-          'symbol, shortName, longName, displayName, quoteType, address, city, zip, country, phone, website, irWebsite, sector, sectorKey, industry, industryKey, longBusinessSummary, fullTimeEmployees',
-        )
+        .select(companyInfoFields.options.join(','))
         .eq('symbol', symbol)
-        .single()
+        .single<CompanyInfo>()
 
       if (!data) {
         return {
